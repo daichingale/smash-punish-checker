@@ -1050,3 +1050,124 @@ test("最大反確は evaluate の確定のうち、表示ダメージが最大�
   const ink = ch("インクリング");
   assertGlanceMatchesEvaluate(att, ink, [big], { ink: true });
 });
+
+test("技ボタンの有利は、開いたときの大きい数字と同じ（幅・ジャスト・状態切替を含む）", () => {
+  const span = { name: "NB", category: "special", rows: [row({ label: "溜めなし", active: act([19], 20), total: 62, stun: [10, 24], stunSpan: true, damage: [10, 28] })] };
+  const shown = C.shownAdvantage(span, {});
+  const ev = C.evaluate({ name: "A", moves: [] }, span, { name: "D", jumpsquat: 3, moves: [] }, {});
+  assert.equal(shown.ok, true);
+  assert.equal(shown.harsh, ev.adv.primaryEff);
+  assert.equal(shown.loose, ev.adv.looseEff);
+  assert.equal(shown.harsh, 19); // 62 − 19 − 24
+  assert.equal(shown.loose, 33);
+  const ps = C.shownAdvantage(span, { perfectShield: true });
+  assert.equal(ps.harsh, shown.harsh + C.PERFECT_SHIELD_BONUS);
+  assert.equal(ps.loose, shown.loose + C.PERFECT_SHIELD_BONUS);
+  const proj = { name: "弾", category: "special", projectile: true, rows: [row({ active: act([10], 12), total: 40, stun: [5] })] };
+  assert.deepEqual(C.shownAdvantage(proj, {}), { ok: false, harsh: null, loose: null });
+
+  for (const attacker of data.chars) {
+    const opts = [{ perfectShield: false }, { perfectShield: true }];
+    if (attacker.name === "ジョーカー") opts.push({ perfectShield: false, arsene: true });
+    if (attacker.name === "勇者") opts.push({ perfectShield: false, crit: true });
+    if (attacker.name === "インクリング") opts.push({ perfectShield: false, ink: true });
+    for (const m of attacker.moves) {
+      if (m.category === "grab") continue;
+      for (const o of opts) {
+        const button = C.shownAdvantage(m, o);
+        const got = C.evaluate(attacker, m, attacker, o);
+        if (!button.ok) {
+          assert.equal(got.adv.ok, false, attacker.name + " " + m.name);
+          assert.equal(button.harsh, null);
+          assert.equal(button.loose, null);
+        } else {
+          assert.equal(button.harsh, got.adv.primaryEff, attacker.name + " " + m.name);
+          const loose = got.adv.looseEff == null || got.adv.looseEff === got.adv.primaryEff ? null : got.adv.looseEff;
+          assert.equal(button.loose, loose, attacker.name + " " + m.name);
+        }
+      }
+    }
+  }
+});
+
+test("返しの目安は経路ごとの最小必要Fで、発生が読めない技は入れない", () => {
+  const pred = {
+    upb: (o) => o.route === "oos" && o.move.group === "上B",
+    usmash: (o) => o.route === "oos" && String(o.move.name || "").startsWith("上スマッシュ"),
+    aerial: (o) => o.route === "jump",
+    grab: (o) => o.route === "grab",
+    drop: (o) => o.route === "drop",
+  };
+  const order = ["upb", "usmash", "aerial", "grab", "drop"];
+  for (const defender of data.chars) {
+    const mats = defender.materials.length ? defender.materials : [null];
+    for (const mat of mats) {
+      for (const ps of [false, true]) {
+        const kit = C.oosKit(defender, { defenderMaterial: mat, perfectShield: ps });
+        const opts = C.punishOptions(defender, mat);
+        assert.deepEqual(kit.map((item) => item.key), order.filter((key) => opts.some(pred[key])));
+        for (const item of kit) {
+          let min = Infinity;
+          for (const o of opts) {
+            if (!pred[item.key](o)) continue;
+            min = Math.min(min, o.startup + C.routeCost(o.route, defender.jumpsquat, ps));
+          }
+          assert.equal(item.need, min, defender.name + " " + item.key);
+          assert.equal(item.need, item.startup + item.cost);
+          assert.equal(opts.some((o) => pred[item.key](o) && o.move === item.move), true);
+        }
+      }
+    }
+  }
+
+  const by = (defender, ps) => Object.fromEntries(C.oosKit(defender, { perfectShield: !!ps }).map((item) => [item.key, item]));
+  const mario = by(ch("マリオ"));
+  assert.equal(mario.upb.label, "上B");
+  assert.equal(mario.upb.need, 3);
+  assert.equal(mario.upb.cost, 0);
+  assert.equal(mario.usmash.label, "上スマ");
+  assert.equal(mario.usmash.need, 9);
+  assert.equal(mario.aerial.label, "空N");
+  assert.equal(mario.aerial.need, 6);
+  assert.equal(mario.aerial.cost, 3);
+  assert.equal(mario.grab.label, "つかみ");
+  assert.equal(mario.grab.need, 10);
+  assert.equal(mario.drop.label, "弱1");
+  assert.equal(mario.drop.need, 13);
+  const marioPs = by(ch("マリオ"), true);
+  assert.equal(marioPs.upb.need, 3);
+  assert.equal(marioPs.aerial.need, 6);
+  assert.equal(marioPs.grab.need, 6);
+  assert.equal(marioPs.drop.need, 2);
+
+  const kaz = by(ch("カズヤ"));
+  assert.equal(kaz.aerial.label, "空上");
+  assert.equal(kaz.aerial.need, 11);
+  assert.equal(kaz.aerial.cost, 7);
+  assert.equal(kaz.upb.need, 12);
+  assert.equal(kaz.grab.need, 11);
+
+  const gren = by(ch("ゲッコウガ"));
+  assert.equal(gren.aerial.label, "空後");
+  assert.equal(gren.aerial.need, 8);
+  assert.ok(gren.aerial.need < 15);
+
+  const cloud = by(ch("クラウド"));
+  assert.equal(cloud.upb.label, "上B");
+  assert.equal(cloud.upb.need, 7);
+  assert.equal(cloud.upb.tied, true);
+
+  const hero = by(ch("勇者"));
+  assert.equal(hero.upb.label, "上B・バギマ");
+  assert.equal(hero.upb.need, 26);
+  assert.equal(hero.upb.tied, false);
+
+  assert.equal(by(ch("ピット")).upb, undefined);
+
+  const steve = ch("スティーブ／アレックス");
+  const bare = C.oosKit(steve, { defenderMaterial: "装備なし" });
+  assert.equal(bare.some((item) => item.key === "usmash"), false);
+  const iron = C.oosKit(steve, { defenderMaterial: "鉄" }).find((item) => item.key === "usmash");
+  assert.equal(iron.label, "上スマ");
+  assert.equal(iron.need, 8);
+});

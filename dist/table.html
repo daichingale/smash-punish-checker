@@ -723,9 +723,92 @@ body.noscroll{overflow:hidden}
     return { sure: sure, none: none, skipped: skipped };
   }
 
+  /** 技ボタンと、開いたあとの大きい数字に出すガード有利。
+   *  きびしい側が harsh。幅が1つだけのとき loose がもう一端。ジャストは +3。
+   *  計算できない技は ok:false（画面は「—」。数値は作らない） */
+  function shownAdvantage(move, o) {
+    o = o || {};
+    const adv = shieldAdvantage(move, { arsene: !!o.arsene, crit: !!o.crit, ink: !!o.ink });
+    if (!adv.ok) return { ok: false, harsh: null, loose: null };
+    const bonus = o.perfectShield ? PERFECT_SHIELD_BONUS : 0;
+    const harsh = adv.primary + bonus;
+    const loose = adv.loose == null ? null : adv.loose + bonus;
+    return { ok: true, harsh: harsh, loose: loose == null || loose === harsh ? null : loose };
+  }
+
+  function fastestNeed(cands) {
+    let best = null;
+    for (let i = 0; i < cands.length; i++) {
+      const c = cands[i];
+      if (!best || c.need < best.need || (c.need === best.need && c.startup < best.startup) ||
+          (c.need === best.need && c.startup === best.startup && c.move.name < best.move.name)) best = c;
+    }
+    return best;
+  }
+
+  /** 返しの目安の短い名前。同速の上Bが複数なら「上B」だけ（どれが速いかは作らない） */
+  function kitLabel(move, key, tied) {
+    if (key === "upb") {
+      const v = String(move.variant || "");
+      if (!tied && v && !/^(地上|空中|地上・空中|通常|地上\s*\(空中\))$/.test(v)) return "上B・" + v;
+      return "上B";
+    }
+    if (key === "usmash") return "上スマ";
+    if (key === "grab") return "つかみ";
+    const name = String(move.name || "").replace(/［(ボタン|コマンド)］$/, "");
+    const aerial = name.match(/^空[前N後上下]/);
+    if (key === "aerial" && aerial) return aerial[0];
+    if (key === "drop" && name.startsWith("弱")) return name.split(/[（(]/)[0];
+    return name;
+  }
+
+  /** ガード側の返しの目安。経路ごとに必要Fが最小の技。
+   *  need は「ガード有利がこの数以上なら密着で間に合う」。
+   *  発生が読めない技は punishOptions に入らないので、ここにも出さない。 */
+  function oosKit(defender, o) {
+    o = o || {};
+    if (!defender) return [];
+    const perfect = !!o.perfectShield;
+    const js = defender.jumpsquat;
+    const options = punishOptions(defender, o.defenderMaterial);
+    const buckets = [
+      ["upb", (opt) => opt.route === "oos" && opt.move.group === "上B"],
+      ["usmash", (opt) => opt.route === "oos" && String(opt.move.name || "").startsWith("上スマッシュ")],
+      ["aerial", (opt) => opt.route === "jump"],
+      ["grab", (opt) => opt.route === "grab"],
+      ["drop", (opt) => opt.route === "drop"],
+    ];
+    const out = [];
+    for (let i = 0; i < buckets.length; i++) {
+      const key = buckets[i][0];
+      const pred = buckets[i][1];
+      const cands = [];
+      for (let j = 0; j < options.length; j++) {
+        const opt = options[j];
+        if (!pred(opt)) continue;
+        const cost = routeCost(opt.route, js, perfect);
+        cands.push({ move: opt.move, route: opt.route, startup: opt.startup, cost: cost, need: opt.startup + cost });
+      }
+      if (!cands.length) continue;
+      const best = fastestNeed(cands);
+      // 同じ技の地上版・空中版の重複は、別の速さに数えない
+      const kinds = {};
+      for (let j = 0; j < cands.length; j++) {
+        if (cands[j].need !== best.need) continue;
+        kinds[cands[j].move.name + "\0" + (cands[j].move.variant || "")] = true;
+      }
+      const tied = Object.keys(kinds).length > 1;
+      out.push({
+        key: key, move: best.move, route: best.route, startup: best.startup, cost: best.cost, need: best.need, tied: tied,
+        label: kitLabel(best.move, key, tied),
+      });
+    }
+    return out;
+  }
+
   const api = {
     THRESHOLDS, marginTier, shieldAdvantage, listFrames, punishOptions, evaluate, weakSureNote, startupOf, routeCost, isStarter,
-    ROUTE_LABEL, SHIELD_DROP, GRAB_EXTRA, PERFECT_SHIELD_BONUS, matchupGlance,
+    ROUTE_LABEL, SHIELD_DROP, GRAB_EXTRA, PERFECT_SHIELD_BONUS, matchupGlance, shownAdvantage, oosKit,
     ONE_ON_ONE, scaleDamage, hitboxParts, formatParts, formatHitboxes,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;

@@ -85,10 +85,23 @@ body.has-move footer{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
   .slots{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 .moves{display:flex;flex-wrap:wrap;gap:6px}
-.mv{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 12px;font-size:15px;min-height:44px;text-align:left}
+.mv{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 12px;font-size:15px;min-height:44px;text-align:left}
+.mv .mvn{font-weight:650;line-height:1.25}
+.mv .fadv{font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15;white-space:nowrap}
+.mv .fadv.pos{color:var(--sure)}
+.mv .fadv.neg{color:var(--bad)}
+.mv .fadv.zero{color:var(--range)}
+.mv.na .fadv{color:var(--sub);font-weight:700}
 .mv small{display:block;font-size:12px;color:var(--sub);font-weight:500;line-height:1.2}
 .mv.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
 .mv.na{opacity:.72}
+#kit:empty{display:none}
+.kitcap{margin:0 0 6px;font-size:13px;line-height:1.45;color:var(--sub)}
+.kitrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:6px;margin:0 0 8px}
+.kitchip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:52px;min-width:0;padding:4px 2px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.kitchip .kn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:750;color:var(--sub);line-height:1.2}
+.kitchip .kf{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.kitchip .kf small{font-size:10px;font-weight:750;margin-left:1px}
 .sum{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 14px 12px;margin:8px 0;box-shadow:var(--shadow)}
 .sum .t{font-size:14px;color:var(--sub)}
 .sum .big{font-size:42px;font-weight:800;letter-spacing:-.03em;line-height:1.05;margin:4px 0}
