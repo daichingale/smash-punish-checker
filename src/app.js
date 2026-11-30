@@ -440,16 +440,27 @@
     if (state.slot) shown = Mii.filterBySlot(shown, state.slot);
     const unnamed = slotOn && shown.some((m) => Mii.miiSlot(m) == null);
     $("lead").textContent = state.moveId ? "" : slotOn
-      ? Mii.slotLabel(state.slot) + " の必殺に絞っています。" + (unnamed ? "番号のない技も残しています。" : "") + "同じチップをもう一度押すと解除します。対キャラ早見は全技のままです。"
-      : "上の対キャラ早見に、確定がある技をまとめています。下の行を押すと、その技だけの数字が出ます。";
+      ? Mii.slotLabel(state.slot) + " の必殺に絞っています。" + (unnamed ? "番号のない技も残しています。" : "") + "同じチップをもう一度押すと解除します。対キャラ早見は全技のままです。ボタンの数字はガード有利です。"
+      : "ボタンの数字はガード有利です。返しの目安以上なら、その技で間に合います。行を押すと反撃の一覧、対キャラ早見は確定がある技のまとめです。";
     const slotExists = slotOn && attackerChar().moves.some((m) => Mii.miiSlot(m) === state.slot);
     const emptyMsg = slotOn
       ? (slotExists ? "この番号の必殺は、当たる判定がシートに無いため一覧にありません。" : "この番号の必殺はありません。")
       : "この種類の技はありません。";
     $("moveArea").innerHTML = shown.length ? `<div class="moves">` + shown.map((m) => {
-      const a = C.shieldAdvantage(m, formOpts());
+      const adv = C.shownAdvantage(m, Object.assign({ perfectShield: state.ps }, formOpts()));
       const sub = [m.input === "button" ? "ボタン" : m.input === "command" ? (m.command ? "コマンド " + m.command : "コマンド") : m.command || "", m.material || ""].filter(Boolean).join("・");
-      return `<button type="button" class="mv ${m.id === state.moveId ? "on" : ""} ${a.ok ? "" : "na"}" data-id="${m.id}">${esc(shortName(m))}${sub ? `<small>${esc(sub)}</small>` : ""}</button>`;
+      const full = shortName(m);
+      let advHtml, advWord;
+      if (!adv.ok) {
+        advHtml = `<span class="fadv">—</span>`;
+        advWord = "計算対象外";
+      } else {
+        const text = fmtAdvSpan(adv.harsh, adv.loose);
+        const cls = adv.harsh > 0 ? "pos" : adv.harsh < 0 ? "neg" : "zero";
+        advHtml = `<span class="fadv ${cls}">${esc(text)}</span>`;
+        advWord = "ガード有利 " + text + "F";
+      }
+      return `<button type="button" class="mv ${m.id === state.moveId ? "on" : ""} ${adv.ok ? "" : "na"}" data-id="${m.id}" aria-label="${esc(full + "、" + advWord)}"><span class="mvn">${esc(full)}</span>${advHtml}${sub ? `<small>${esc(sub)}</small>` : ""}</button>`;
     }).join("") + `</div>` : `<p class="empty">${emptyMsg}</p>`;
     $("moveArea").querySelectorAll(".mv").forEach((b) => (b.onclick = () => {
       state.moveId = b.dataset.id;
@@ -459,6 +470,7 @@
     }));
     renderGlance();
     renderMatchup();
+    renderKit();
     renderResult();
     writeHash();
     if (scrollToResult && state.moveId) {
@@ -494,6 +506,25 @@
     if (tier === "severe") return `<span class="t2 severe">シビア</span>`;
     if (tier === "easy") return `<span class="t2 easy">余裕</span>`;
     return "";
+  }
+  function renderKit() {
+    const el = $("kit");
+    if (state.moveId) { el.innerHTML = ""; return; }
+    const def = defenderChar();
+    const defIdx = D.chars.indexOf(def);
+    const defWho = state.mode === "A" ? "自分" : "相手";
+    const items = C.oosKit(def, { defenderMaterial: matOf(defIdx), perfectShield: state.ps });
+    if (!items.length) { el.innerHTML = ""; return; }
+    const cap = defWho + "の返し（" + whoName(defIdx) + "）。ガード有利がこの数以上なら、密着で間に合います。" + (state.ps ? "ジャストシールド時です。" : "");
+    const aria = items.map((it) => it.label + "はガード有利" + it.need + "F以上").join("、");
+    el.innerHTML = `<p class="kitcap">${cap}</p><div class="kitrow" role="list" aria-label="${esc(aria)}">` + items.map((it) => {
+      const full = shortName(it.move);
+      const extra = it.cost ? "＋" + it.cost + "F" : "";
+      const title = it.tied
+        ? it.label + "　同じ速さの技が複数あります。有利" + it.need + "F以上"
+        : full + "　発生" + it.startup + "F" + extra + "　有利" + it.need + "F以上";
+      return `<span class="kitchip" role="listitem" title="${esc(title)}"><span class="kn">${esc(it.label)}</span><span class="kf">${it.need}<small>以上</small></span></span>`;
+    }).join("") + `</div>`;
   }
   function renderMatchup() {
     const det = $("matchup");

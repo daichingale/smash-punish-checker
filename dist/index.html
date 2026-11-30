@@ -140,10 +140,23 @@ body.has-move footer{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
   .slots{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 .moves{display:flex;flex-wrap:wrap;gap:6px}
-.mv{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 12px;font-size:15px;min-height:44px;text-align:left}
+.mv{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 12px;font-size:15px;min-height:44px;text-align:left}
+.mv .mvn{font-weight:650;line-height:1.25}
+.mv .fadv{font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15;white-space:nowrap}
+.mv .fadv.pos{color:var(--sure)}
+.mv .fadv.neg{color:var(--bad)}
+.mv .fadv.zero{color:var(--range)}
+.mv.na .fadv{color:var(--sub);font-weight:700}
 .mv small{display:block;font-size:12px;color:var(--sub);font-weight:500;line-height:1.2}
 .mv.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
 .mv.na{opacity:.72}
+#kit:empty{display:none}
+.kitcap{margin:0 0 6px;font-size:13px;line-height:1.45;color:var(--sub)}
+.kitrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:6px;margin:0 0 8px}
+.kitchip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:52px;min-width:0;padding:4px 2px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.kitchip .kn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:750;color:var(--sub);line-height:1.2}
+.kitchip .kf{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.kitchip .kf small{font-size:10px;font-weight:750;margin-left:1px}
 .sum{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 14px 12px;margin:8px 0;box-shadow:var(--shadow)}
 .sum .t{font-size:14px;color:var(--sub)}
 .sum .big{font-size:42px;font-weight:800;letter-spacing:-.03em;line-height:1.05;margin:4px 0}
@@ -340,6 +353,7 @@ body.has-move #matchup{display:none}
     <div id="matchupBody"></div>
   </details>
   <p class="hint" id="lead"></p>
+  <div id="kit"></div>
   <div id="groups" class="segs" role="tablist" aria-label="技の種類"></div>
   <div id="slots" class="slots" role="toolbar" aria-label="必殺の番号" hidden></div>
   <div id="moveArea"></div>
@@ -367,6 +381,8 @@ body.has-move #matchup{display:none}
       <li><b>猶予</b> ＝ 有利F − 必要F。0以上ならフレーム上は間に合います。</li>
       <li><b>密着が前提</b>: このツールは相手と密着している状態を想定しています。<b>技のリーチ（届くかどうか）と、ガードで押される距離（シールドノックバック）は考慮していません</b>。フレームが間に合えば「確定」、足りなければ「不可」です。先端当てなどで離れた場合は届かないことがあります。</li>
       <li><b>対キャラ早見</b>: 技を選ぶ前に、相手の全技について最速の確定反撃と、ダメージが最大の確定反撃を出します。並びはガード有利が大きい順です。有利が大きい技は、それより小さい有利で確定する反撃をすべて含むので、最大ダメージの順もこれと同じです。最速と最大が同じ技のときは「最速=最大」と1行です。ダメージの比較は、技を開いたときと同じ表示（判定が複数ならその最大値。1on1補正ありのときはその倍率）です。表示文も同じ書式です。数字と確定は、技を1つ開いたときと同じ計算です。計算対象外の技は「—」で、数値は作りません。</li>
+      <li><b>技ボタンの数字</b>は、その技をガードしたときの有利Fです。技を開いたあとの大きい数字と同じで、ジャストシールドのときは3F足します。幅があるときは両端を出し、色はいちばんきびしい側です。計算できない技は「—」で、数値は作りません。</li>
+      <li><b>返しの目安</b>は、ガードした側の上B・上スマッシュ・いちばん速い空中攻撃・つかみ・シールド解除でいちばん速い技です。数字は、その技が密着で間に合うために必要な有利Fです。空中はジャンプ踏切、つかみは4F、解除は11Fを発生Fに足します。ジャストシールドでは、つかみの4Fと解除の11Fは足しません。同じ速さの上Bが複数あるときは「上B」とだけ書きます。発生が読めない技は入れません。</li>
       <li><b>猶予のラベル</b>（しきい値は calc.js の <code>THRESHOLDS</code> で変更可）
         <ul>
           <li>シビア: 猶予0〜2F。最速入力から1〜2F遅れるだけで間に合わなくなります。</li>
@@ -945,9 +961,92 @@ body.has-move #matchup{display:none}
     return { sure: sure, none: none, skipped: skipped };
   }
 
+  /** 技ボタンと、開いたあとの大きい数字に出すガード有利。
+   *  きびしい側が harsh。幅が1つだけのとき loose がもう一端。ジャストは +3。
+   *  計算できない技は ok:false（画面は「—」。数値は作らない） */
+  function shownAdvantage(move, o) {
+    o = o || {};
+    const adv = shieldAdvantage(move, { arsene: !!o.arsene, crit: !!o.crit, ink: !!o.ink });
+    if (!adv.ok) return { ok: false, harsh: null, loose: null };
+    const bonus = o.perfectShield ? PERFECT_SHIELD_BONUS : 0;
+    const harsh = adv.primary + bonus;
+    const loose = adv.loose == null ? null : adv.loose + bonus;
+    return { ok: true, harsh: harsh, loose: loose == null || loose === harsh ? null : loose };
+  }
+
+  function fastestNeed(cands) {
+    let best = null;
+    for (let i = 0; i < cands.length; i++) {
+      const c = cands[i];
+      if (!best || c.need < best.need || (c.need === best.need && c.startup < best.startup) ||
+          (c.need === best.need && c.startup === best.startup && c.move.name < best.move.name)) best = c;
+    }
+    return best;
+  }
+
+  /** 返しの目安の短い名前。同速の上Bが複数なら「上B」だけ（どれが速いかは作らない） */
+  function kitLabel(move, key, tied) {
+    if (key === "upb") {
+      const v = String(move.variant || "");
+      if (!tied && v && !/^(地上|空中|地上・空中|通常|地上\s*\(空中\))$/.test(v)) return "上B・" + v;
+      return "上B";
+    }
+    if (key === "usmash") return "上スマ";
+    if (key === "grab") return "つかみ";
+    const name = String(move.name || "").replace(/［(ボタン|コマンド)］$/, "");
+    const aerial = name.match(/^空[前N後上下]/);
+    if (key === "aerial" && aerial) return aerial[0];
+    if (key === "drop" && name.startsWith("弱")) return name.split(/[（(]/)[0];
+    return name;
+  }
+
+  /** ガード側の返しの目安。経路ごとに必要Fが最小の技。
+   *  need は「ガード有利がこの数以上なら密着で間に合う」。
+   *  発生が読めない技は punishOptions に入らないので、ここにも出さない。 */
+  function oosKit(defender, o) {
+    o = o || {};
+    if (!defender) return [];
+    const perfect = !!o.perfectShield;
+    const js = defender.jumpsquat;
+    const options = punishOptions(defender, o.defenderMaterial);
+    const buckets = [
+      ["upb", (opt) => opt.route === "oos" && opt.move.group === "上B"],
+      ["usmash", (opt) => opt.route === "oos" && String(opt.move.name || "").startsWith("上スマッシュ")],
+      ["aerial", (opt) => opt.route === "jump"],
+      ["grab", (opt) => opt.route === "grab"],
+      ["drop", (opt) => opt.route === "drop"],
+    ];
+    const out = [];
+    for (let i = 0; i < buckets.length; i++) {
+      const key = buckets[i][0];
+      const pred = buckets[i][1];
+      const cands = [];
+      for (let j = 0; j < options.length; j++) {
+        const opt = options[j];
+        if (!pred(opt)) continue;
+        const cost = routeCost(opt.route, js, perfect);
+        cands.push({ move: opt.move, route: opt.route, startup: opt.startup, cost: cost, need: opt.startup + cost });
+      }
+      if (!cands.length) continue;
+      const best = fastestNeed(cands);
+      // 同じ技の地上版・空中版の重複は、別の速さに数えない
+      const kinds = {};
+      for (let j = 0; j < cands.length; j++) {
+        if (cands[j].need !== best.need) continue;
+        kinds[cands[j].move.name + "\0" + (cands[j].move.variant || "")] = true;
+      }
+      const tied = Object.keys(kinds).length > 1;
+      out.push({
+        key: key, move: best.move, route: best.route, startup: best.startup, cost: best.cost, need: best.need, tied: tied,
+        label: kitLabel(best.move, key, tied),
+      });
+    }
+    return out;
+  }
+
   const api = {
     THRESHOLDS, marginTier, shieldAdvantage, listFrames, punishOptions, evaluate, weakSureNote, startupOf, routeCost, isStarter,
-    ROUTE_LABEL, SHIELD_DROP, GRAB_EXTRA, PERFECT_SHIELD_BONUS, matchupGlance,
+    ROUTE_LABEL, SHIELD_DROP, GRAB_EXTRA, PERFECT_SHIELD_BONUS, matchupGlance, shownAdvantage, oosKit,
     ONE_ON_ONE, scaleDamage, hitboxParts, formatParts, formatHitboxes,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
@@ -1499,16 +1598,27 @@ const faceName = (name) => name === "ゼニガメ" ? "ポケモントレーナ�
     if (state.slot) shown = Mii.filterBySlot(shown, state.slot);
     const unnamed = slotOn && shown.some((m) => Mii.miiSlot(m) == null);
     $("lead").textContent = state.moveId ? "" : slotOn
-      ? Mii.slotLabel(state.slot) + " の必殺に絞っています。" + (unnamed ? "番号のない技も残しています。" : "") + "同じチップをもう一度押すと解除します。対キャラ早見は全技のままです。"
-      : "上の対キャラ早見に、確定がある技をまとめています。下の行を押すと、その技だけの数字が出ます。";
+      ? Mii.slotLabel(state.slot) + " の必殺に絞っています。" + (unnamed ? "番号のない技も残しています。" : "") + "同じチップをもう一度押すと解除します。対キャラ早見は全技のままです。ボタンの数字はガード有利です。"
+      : "ボタンの数字はガード有利です。返しの目安以上なら、その技で間に合います。行を押すと反撃の一覧、対キャラ早見は確定がある技のまとめです。";
     const slotExists = slotOn && attackerChar().moves.some((m) => Mii.miiSlot(m) === state.slot);
     const emptyMsg = slotOn
       ? (slotExists ? "この番号の必殺は、当たる判定がシートに無いため一覧にありません。" : "この番号の必殺はありません。")
       : "この種類の技はありません。";
     $("moveArea").innerHTML = shown.length ? `<div class="moves">` + shown.map((m) => {
-      const a = C.shieldAdvantage(m, formOpts());
+      const adv = C.shownAdvantage(m, Object.assign({ perfectShield: state.ps }, formOpts()));
       const sub = [m.input === "button" ? "ボタン" : m.input === "command" ? (m.command ? "コマンド " + m.command : "コマンド") : m.command || "", m.material || ""].filter(Boolean).join("・");
-      return `<button type="button" class="mv ${m.id === state.moveId ? "on" : ""} ${a.ok ? "" : "na"}" data-id="${m.id}">${esc(shortName(m))}${sub ? `<small>${esc(sub)}</small>` : ""}</button>`;
+      const full = shortName(m);
+      let advHtml, advWord;
+      if (!adv.ok) {
+        advHtml = `<span class="fadv">—</span>`;
+        advWord = "計算対象外";
+      } else {
+        const text = fmtAdvSpan(adv.harsh, adv.loose);
+        const cls = adv.harsh > 0 ? "pos" : adv.harsh < 0 ? "neg" : "zero";
+        advHtml = `<span class="fadv ${cls}">${esc(text)}</span>`;
+        advWord = "ガード有利 " + text + "F";
+      }
+      return `<button type="button" class="mv ${m.id === state.moveId ? "on" : ""} ${adv.ok ? "" : "na"}" data-id="${m.id}" aria-label="${esc(full + "、" + advWord)}"><span class="mvn">${esc(full)}</span>${advHtml}${sub ? `<small>${esc(sub)}</small>` : ""}</button>`;
     }).join("") + `</div>` : `<p class="empty">${emptyMsg}</p>`;
     $("moveArea").querySelectorAll(".mv").forEach((b) => (b.onclick = () => {
       state.moveId = b.dataset.id;
@@ -1518,6 +1628,7 @@ const faceName = (name) => name === "ゼニガメ" ? "ポケモントレーナ�
     }));
     renderGlance();
     renderMatchup();
+    renderKit();
     renderResult();
     writeHash();
     if (scrollToResult && state.moveId) {
@@ -1553,6 +1664,25 @@ const faceName = (name) => name === "ゼニガメ" ? "ポケモントレーナ�
     if (tier === "severe") return `<span class="t2 severe">シビア</span>`;
     if (tier === "easy") return `<span class="t2 easy">余裕</span>`;
     return "";
+  }
+  function renderKit() {
+    const el = $("kit");
+    if (state.moveId) { el.innerHTML = ""; return; }
+    const def = defenderChar();
+    const defIdx = D.chars.indexOf(def);
+    const defWho = state.mode === "A" ? "自分" : "相手";
+    const items = C.oosKit(def, { defenderMaterial: matOf(defIdx), perfectShield: state.ps });
+    if (!items.length) { el.innerHTML = ""; return; }
+    const cap = defWho + "の返し（" + whoName(defIdx) + "）。ガード有利がこの数以上なら、密着で間に合います。" + (state.ps ? "ジャストシールド時です。" : "");
+    const aria = items.map((it) => it.label + "はガード有利" + it.need + "F以上").join("、");
+    el.innerHTML = `<p class="kitcap">${cap}</p><div class="kitrow" role="list" aria-label="${esc(aria)}">` + items.map((it) => {
+      const full = shortName(it.move);
+      const extra = it.cost ? "＋" + it.cost + "F" : "";
+      const title = it.tied
+        ? it.label + "　同じ速さの技が複数あります。有利" + it.need + "F以上"
+        : full + "　発生" + it.startup + "F" + extra + "　有利" + it.need + "F以上";
+      return `<span class="kitchip" role="listitem" title="${esc(title)}"><span class="kn">${esc(it.label)}</span><span class="kf">${it.need}<small>以上</small></span></span>`;
+    }).join("") + `</div>`;
   }
   function renderMatchup() {
     const det = $("matchup");
