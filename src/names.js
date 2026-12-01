@@ -36,7 +36,42 @@ const groupHaystack = (c) => {
 };
 const faceName = (name) => name === "ゼニガメ" ? "ポケモントレーナー" : name === "ホムラ" ? "ホムラ／ヒカリ" : name;
 
-  const api = { norm, charNo, haystack, groupHaystack, faceName };
+// 技名検索用。表示名は変えない。フレームの数値は足さない。
+// ひらがな/カタカナ・全角/半角・大文字/小文字は norm で同一視する。
+// 通常技の短い呼び方だけ読みを足す（よこすま → 横スマッシュ）。シートに無い漢字の読みは作らない。
+const MOVE_READ = [
+  ["横スマッシュ", "よこすまっしゅよこすま"],
+  ["上スマッシュ", "うえすまっしゅうえすま"],
+  ["下スマッシュ", "したすまっしゅしたすま"],
+  ["横強", "よこきょう"],
+  ["上強", "うえきょう"],
+  ["下強", "したきょう"],
+  ["ダッシュ攻撃", "だっしゅこうげき"],
+  ["空前", "くうぜん"],
+  ["空後", "くうご"],
+  ["空上", "くうじょう"],
+  ["空下", "くうか"],
+  ["空N", "くうえぬ"],
+  ["弱", "じゃく"],
+];
+function moveSearchText(label) {
+  const raw = String(label == null ? "" : label);
+  let extra = "";
+  for (let i = 0; i < MOVE_READ.length; i++) {
+    if (raw.includes(MOVE_READ[i][0])) extra += MOVE_READ[i][1];
+  }
+  return norm(raw + extra);
+}
+/** 空欄・空白だけは全件。それ以外は正規化後の文字を含む技だけ。元の配列は変えない */
+function filterMovesByName(moves, query, labelOf) {
+  const list = Array.isArray(moves) ? moves : [];
+  const q = norm(query == null ? "" : query);
+  if (!q) return list.slice();
+  const get = typeof labelOf === "function" ? labelOf : (m) => (m && m.name != null ? m.name : "");
+  return list.filter((m) => moveSearchText(get(m)).includes(q));
+}
+
+  const api = { norm, charNo, haystack, groupHaystack, faceName, moveSearchText, filterMovesByName };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Names = api;
 })(typeof window !== "undefined" ? window : globalThis);
