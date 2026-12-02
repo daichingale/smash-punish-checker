@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0e1116" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3f5f7" media="(prefers-color-scheme: light)">
+<title>技とダメージ — スマブラSP 確定反撃チェッカー</title>
+<!--STYLE--><link rel="stylesheet" href="moves.css"><!--/STYLE-->
+</head>
+<body>
+<header class="headbar">
+  <h1>技とダメージ<small>シートにある技名と基礎ダメージ</small></h1>
+  <!--NAV-->
+</header>
+<div class="filters">
+  <div class="frow">
+    <button type="button" id="charBtn" class="cbtn" aria-haspopup="dialog">キャラ</button>
+  </div>
+  <div class="frow oo">
+    <div id="oo" class="chips" role="group" aria-label="1on1補正">
+      <span class="oolab">1on1補正</span>
+      <button type="button" id="ooOff" data-oo="0">なし</button>
+      <button type="button" id="ooOn" data-oo="1">あり</button>
+    </div>
+    <div id="ars" class="chips" role="group" aria-label="アルセーヌ" hidden>
+      <span class="oolab">アルセーヌ</span>
+      <button type="button" id="arsOff" data-ars="0" aria-pressed="true">なし</button>
+      <button type="button" id="arsOn" data-ars="1" aria-pressed="false">あり</button>
+    </div>
+    <div id="crit" class="chips" role="group" aria-label="会心の一撃" hidden>
+      <span class="oolab">会心の一撃</span>
+      <button type="button" id="critOff" data-crit="0" aria-pressed="true">なし</button>
+      <button type="button" id="critOn" data-crit="1" aria-pressed="false">あり</button>
+    </div>
+    <div id="ink" class="chips" role="group" aria-label="インク" hidden>
+      <span class="oolab">インク</span>
+      <button type="button" id="inkOff" data-ink="0" aria-pressed="true">あり</button>
+      <button type="button" id="inkOn" data-ink="1" aria-pressed="false">切れ</button>
+    </div>
+  </div>
+  <div id="slots" class="chips" role="toolbar" aria-label="Miiの必殺番号" hidden></div>
+  <div class="meta" id="meta">読み込み中</div>
+</div>
+<div class="scroller" id="scroll">
+  <table>
+    <thead>
+      <tr>
+        <th class="col-kind" scope="col">種類</th>
+        <th class="col-name" scope="col">技名</th>
+        <th class="col-dmg" scope="col">ダメージ</th>
+        <th class="col-num" scope="col">発生</th>
+        <th class="col-num" scope="col">全体F</th>
+        <th class="col-num" scope="col">ガード有利</th>
+      </tr>
+    </thead>
+    <tbody id="body"></tbody>
+  </table>
+</div>
+<footer>
+  <a href="index.html">反撃チェック</a> · <a href="table.html">全技のフレーム表</a> · <a href="tier.html">ティア表</a> · <a href="result.html">リザルト</a><br>
+  フレームデータ: <a id="srcLink" href="https://docs.google.com/spreadsheets/d/15SClMwvDIqovtO3DJnf1GGIteH35UX3IM7-mnbdG6eE/edit" target="_blank" rel="noopener">スマブラSP検証窓</a>（<a href="https://w.atwiki.jp/smashsp_kensyou/" target="_blank" rel="noopener">スマブラSPECIAL 検証wiki</a>）のフレームシートに書いてある技名と基礎ダメージだけを表示しています。シートに技名やダメージが無い行は「—」です。書いていない値は足していません。<br>
+  このページは個人が作った非公式の試作です。検証窓・任天堂とは関係ありません。表示内容の正確さは保証しません。実際の対戦ではトレーニングモードで確認してください。<br>
+  並びは反撃チェックと同じ種類順（弱・強、スマッシュ、空中、必殺、コマンド、そのうしろにつかみ）です。多段のダメージはシートにある各段のままで、合計は作っていません。1on1補正ありは、表示するダメージだけ基礎ダメージの1.2倍です。ガード硬直とガード有利は変わりません。発生・全体F・ガード有利は反撃チェックと同じ読み方で、読めない値は「—」です。
+</footer>
+<div id="picker" hidden role="dialog" aria-modal="true" aria-labelledby="pkTitle">
+  <div class="pkHead">
+    <div class="pkTop"><b id="pkTitle">キャラを選ぶ</b><button type="button" id="pkClose">閉じる</button></div>
+    <input id="pkQ" type="search" placeholder="名前・読み・番号（mario / まりお）" autocomplete="off" enterkeyhint="search" aria-label="キャラを検索">
+  </div>
+  <div id="pkBody"></div>
+</div>
+<!--SCRIPTS--><script src="calc.js"></script><script src="names.js"></script><script src="mii.js"></script><script src="moves.js"></script><script src="moves-page.js"></script><!--/SCRIPTS-->
+</body>
+</html>

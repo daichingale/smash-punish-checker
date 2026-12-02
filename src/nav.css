@@ -1,7 +1,13 @@
-/* 4ページ共通のナビ。390px は4列、広い画面は説明文も出す。 */
-.sitenav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%;max-width:1040px;margin:0 auto;padding:8px 12px 6px;box-sizing:border-box}
+/* 5ページ共通のナビ。390px は5列、広い画面は説明文も出す。 */
+.sitenav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:100%;max-width:1040px;margin:0 auto;padding:8px 12px 6px;box-sizing:border-box}
 .sitenav .entry{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;min-height:0;margin:0;padding:6px 4px 7px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);text-decoration:none;text-align:center}
 .sitenav .ename{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;width:100%;font-size:11px;line-height:1.25;font-weight:800}
+.sitenav .ename .short{display:none}
+@media (max-width:520px){
+  .sitenav .ename .full{display:none}
+  .sitenav .ename .short{display:inline}
+  .sitenav .ename{-webkit-line-clamp:1;font-size:12px}
+}
 .sitenav .entry small{display:none;color:var(--sub);font-size:12px;font-weight:650;line-height:1.35}
 .sitenav .entry[aria-current="page"]{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent);background:color-mix(in srgb,var(--accent) 18%,var(--card))}
 .sitenav .thumb{display:flex;align-items:center;justify-content:center;gap:3px;width:100%;height:58px;border-radius:8px;background:color-mix(in srgb,var(--bg) 78%,var(--card));overflow:hidden}
@@ -9,6 +15,8 @@
 .sitenav .vs{font-size:10px;font-weight:800;color:var(--sub)}
 .thumb-sheet{justify-content:flex-start;padding:3px 4px;gap:3px}
 .sitenav .thumb-sheet > img{width:26px;height:26px}
+.thumb-dmg{padding:4px 5px}
+.thumb-dmg .sheet{flex:1;width:100%}
 .sheet{display:flex;flex-direction:column;justify-content:center;gap:1px;flex:1;min-width:0;font-size:10px;font-weight:750;line-height:1.15;color:var(--text)}
 .sheet span{display:flex;justify-content:space-between;gap:3px;height:auto;background:none;border-radius:0}
 .sheet b{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:800}
