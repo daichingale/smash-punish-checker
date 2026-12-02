@@ -3,3 +3,4 @@ raw/
 tests/ufd_cache/
 logs/
 .vercel/
+.cache/

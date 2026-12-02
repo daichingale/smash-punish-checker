@@ -74,8 +74,16 @@ for c in d["chars"]:
             for k in ("activeRaw", "totalRaw", "damageRaw", "stunRaw", "rowNote", "inherited", "landingLag"):
                 r.pop(k, None)
 blob = json.dumps(d, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+# 通常ワザのSP公式ワザ名（scripts/build_move_names.py）。画面で使う分だけ
+mn_path = data / "move_names.json"
+mn = json.loads(mn_path.read_text(encoding="utf-8")) if mn_path.exists() else {"meta": {}, "chars": {}}
+mn_slim = {"meta": {k: mn.get("meta", {}).get(k) for k in ("source", "sourceUrl", "fetchedAt")},
+           "chars": {k: {"url": v.get("url"), "page": v.get("page"), "names": v.get("names", {})}
+                     for k, v in mn.get("chars", {}).items() if v.get("names")}}
+names_blob = json.dumps(mn_slim, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+names_tag = f"<script>window.__MOVE_NAMES__={names_blob};</script>"
 html = re.sub(r"<!--STYLE-->.*?<!--/STYLE-->", lambda m: f"<style>{css}</style>", html, flags=re.S)
-html = re.sub(r"<!--DATA-->.*?<!--/DATA-->", lambda m: f"<script>window.__DATA__={blob};</script>", html, flags=re.S)
+html = re.sub(r"<!--DATA-->.*?<!--/DATA-->", lambda m: f"<script>window.__DATA__={blob};</script>{names_tag}", html, flags=re.S)
 html = re.sub(r"<!--SCRIPTS-->.*?<!--/SCRIPTS-->", lambda m: f"<script>{calc}</script><script>{names}</script><script>{mii}</script><script>{app}</script>", html, flags=re.S)
 (dist / "index.html").write_text(html, encoding="utf-8")
 (dist / "data.json").write_text(blob, encoding="utf-8")
@@ -88,7 +96,7 @@ moves_js = (src / "moves.js").read_text(encoding="utf-8")
 moves_page = (src / "moves-page.js").read_text(encoding="utf-8")
 moves = (src / "moves.html").read_text(encoding="utf-8").replace("<!--NAV-->", sitenav("moves"))
 moves = re.sub(r"<!--STYLE-->.*?<!--/STYLE-->", lambda m: f"<style>{moves_css}</style>", moves, flags=re.S)
-moves = re.sub(r"<!--SCRIPTS-->.*?<!--/SCRIPTS-->", lambda m: f"<script>{calc}</script><script>{names}</script><script>{mii}</script><script>{moves_js}</script><script>{moves_page}</script>", moves, flags=re.S)
+moves = re.sub(r"<!--SCRIPTS-->.*?<!--/SCRIPTS-->", lambda m: f"{names_tag}<script>{calc}</script><script>{names}</script><script>{mii}</script><script>{moves_js}</script><script>{moves_page}</script>", moves, flags=re.S)
 (dist / "moves.html").write_text(moves, encoding="utf-8")
 tier_css = nav_css + (src / "tier.css").read_text(encoding="utf-8")
 tier_js = (src / "tier.js").read_text(encoding="utf-8")
