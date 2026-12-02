@@ -549,6 +549,15 @@
     return name;
   }
 
+  /** 技を開いている1行用。返しの目安と同じラベルから、種類のうしろの技名を外す。
+   *  「・」と括弧から先を落とす（上B・バギマ → 上B、横B（ライデイン） → 横B、横B1 (名前) → 横B1）。
+   *  上スマ・空N・つかみ・弱1 のように、すでに種類だけのものはそのまま。必要Fは変えない。 */
+  function kitStayLabel(label) {
+    const s = String(label == null ? "" : label);
+    const cut = s.search(/[・（(]/);
+    return (cut >= 0 ? s.slice(0, cut) : s).trim();
+  }
+
   /** ガード側の返しの目安。経路ごとに必要Fが最小の技。
    *  need は「ガード有利がこの数以上なら密着で間に合う」。
    *  発生が読めない技は punishOptions に入らないので、ここにも出さない。 */
@@ -595,7 +604,7 @@
 
   const api = {
     THRESHOLDS, marginTier, shieldAdvantage, listFrames, punishOptions, evaluate, weakSureNote, startupOf, routeCost, isStarter,
-    ROUTE_LABEL, SHIELD_DROP, GRAB_EXTRA, PERFECT_SHIELD_BONUS, matchupGlance, shownAdvantage, oosKit,
+    ROUTE_LABEL, SHIELD_DROP, GRAB_EXTRA, PERFECT_SHIELD_BONUS, matchupGlance, shownAdvantage, oosKit, kitStayLabel,
     ONE_ON_ONE, scaleDamage, hitboxParts, formatParts, formatHitboxes,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;

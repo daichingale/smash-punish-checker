@@ -575,14 +575,15 @@
       return `<span class="kitchip" role="listitem" title="${esc(kitTitle(it))}"><span class="kn">${esc(it.label)}</span><span class="kf">${it.need}<small>以上</small></span></span>`;
     }).join("") + `</div>`;
   }
-  /** 技を開いているあいだ、返しの目安を1行で残す。チップは出さない */
+  /** 技を開いているあいだ、返しの目安を1行で残す。チップは出さない。
+   *  見える名前は種類だけ。数字と読み上げは上の目安（it.label）と同じ。 */
   function kitRemainHtml() {
     if (!state.moveId) return "";
     const pack = kitPack();
     const items = pack.items;
     if (!items.length) return "";
     const aria = pack.defWho + "の返し。" + items.map((it) => it.label + "はガード有利" + it.need + "F以上").join("、") + (state.ps ? "。ジャストシールド時です。" : "");
-    const bits = items.map((it) => `<span class="ki" title="${esc(kitTitle(it))}"><span class="kn">${esc(it.label)}</span><span class="sep">·</span><span class="kf">${it.need}</span></span>`).join("");
+    const bits = items.map((it) => `<span class="ki" title="${esc(kitTitle(it))}"><span class="kn">${esc(C.kitStayLabel(it.label))}</span><span class="sep">·</span><span class="kf">${it.need}</span></span>`).join("");
     return `<div class="kitline" role="note" aria-label="${esc(aria)}"><span class="who">${esc(pack.defWho)}の返し</span><span class="bits">${bits}</span></div>`;
   }
   function renderKitStay() {
