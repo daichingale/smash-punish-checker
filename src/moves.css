@@ -100,3 +100,4 @@ footer{flex:none;padding:8px 12px calc(8px + env(safe-area-inset-bottom));border
 }
 body.noscroll{overflow:hidden}
 @media (prefers-reduced-motion: reduce){*{scroll-behavior:auto !important}}
+.namesrc{color:var(--sub);font-size:12px;margin:8px 12px 12px}

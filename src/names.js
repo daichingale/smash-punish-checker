@@ -71,7 +71,21 @@ function filterMovesByName(moves, query, labelOf) {
   return list.filter((m) => moveSearchText(get(m)).includes(q));
 }
 
-  const api = { norm, charNo, haystack, groupHaystack, faceName, moveSearchText, filterMovesByName };
+// 通常ワザのSP公式ワザ名（data/move_names.json、出典は大乱闘スマッシュブラザーズWiki）。
+// シートの行名（弱1・空上など）で引く。必殺・つかみ・シートに技名がある行には使わない。
+function officialMoveName(book, charName, move) {
+  if (!book || !book.chars || !move) return "";
+  if (move.category !== "ground" && move.category !== "aerial") return "";
+  const c = book.chars[charName];
+  const v = c && c.names ? c.names[move.name] : "";
+  return typeof v === "string" ? v : "";
+}
+function officialSource(book, charName) {
+  const c = book && book.chars ? book.chars[charName] : null;
+  return c && c.url && c.names && Object.keys(c.names).length ? { url: c.url, page: c.page } : null;
+}
+
+  const api = { norm, charNo, haystack, groupHaystack, faceName, moveSearchText, filterMovesByName, officialMoveName, officialSource };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Names = api;
 })(typeof window !== "undefined" ? window : globalThis);

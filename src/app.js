@@ -286,7 +286,9 @@
   }
   function moveQueryLabel(m) {
     const sub = [m.command || "", m.material || ""].filter(Boolean).join(" ");
-    return [shortName(m), m.name, m.title, sub].filter(Boolean).join(" ");
+    const ch = attackerChar();
+    const official = window.Names.officialMoveName(window.__MOVE_NAMES__, ch ? ch.name : "", m);
+    return [shortName(m), m.name, m.title, sub, official].filter(Boolean).join(" ");
   }
   let pickFor = null;
   const RECENT_KEY = "punish.recent";

@@ -172,13 +172,16 @@
     list.sort((a, b) => kindRank(a.m) - kindRank(b.m) || a.i - b.i);
     return list.map(({ m, i }) => {
       const d = describeMove(m);
+      const book = o.officialNames || null;
+      const official = !d.name && book && (m.category === "ground" || m.category === "aerial") && typeof book[m.name] === "string" ? book[m.name] : "";
       const frames = calc.listFrames(m, form);
       const hits = calc.formatHitboxes(m, !!o.oneOnOne, form);
       return {
         index: i,
         id: m.id,
         kind: d.kind,
-        name: d.name,
+        name: d.name || official,
+        nameSrc: d.name ? "sheet" : official ? "wiki" : "",
         note: d.note,
         damage: hits && hits.text ? hits.text : "",
         startup: frames.startup == null || Number.isNaN(frames.startup) ? "" : String(frames.startup),

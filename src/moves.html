@@ -11,7 +11,7 @@
 </head>
 <body>
 <header class="headbar">
-  <h1>技とダメージ<small>シートにある技名と基礎ダメージ</small></h1>
+  <h1>技とダメージ<small>技名と基礎ダメージ</small></h1>
   <!--NAV-->
 </header>
 <div class="filters">
@@ -57,10 +57,12 @@
     </thead>
     <tbody id="body"></tbody>
   </table>
+  <p id="nameSrc" class="namesrc"></p>
 </div>
 <footer>
   <a href="index.html">反撃チェック</a> · <a href="table.html">全技のフレーム表</a> · <a href="tier.html">ティア表</a> · <a href="result.html">リザルト</a><br>
-  フレームデータ: <a id="srcLink" href="https://docs.google.com/spreadsheets/d/15SClMwvDIqovtO3DJnf1GGIteH35UX3IM7-mnbdG6eE/edit" target="_blank" rel="noopener">スマブラSP検証窓</a>（<a href="https://w.atwiki.jp/smashsp_kensyou/" target="_blank" rel="noopener">スマブラSPECIAL 検証wiki</a>）のフレームシートに書いてある技名と基礎ダメージだけを表示しています。シートに技名やダメージが無い行は「—」です。書いていない値は足していません。<br>
+  フレームデータ: <a id="srcLink" href="https://docs.google.com/spreadsheets/d/15SClMwvDIqovtO3DJnf1GGIteH35UX3IM7-mnbdG6eE/edit" target="_blank" rel="noopener">スマブラSP検証窓</a>（<a href="https://w.atwiki.jp/smashsp_kensyou/" target="_blank" rel="noopener">スマブラSPECIAL 検証wiki</a>）のフレームシートに書いてある技名と基礎ダメージを表示しています。シートにダメージが無い行は「—」です。書いていない値は足していません。<br>
+  通常ワザの技名: シートに技名が無い弱・強・スマッシュ・空中ワザは、<a id="nameSrcLink" href="https://smashwiki.info/" target="_blank" rel="noopener">大乱闘スマッシュブラザーズWiki</a>の各ファイター「(SP)/ワザ」ページと「使用ワザの名称一覧」（公式攻略本・公式の紹介より引用と記載）にあるスマブラSPのワザ名です。Wikiで独自名称・誤植の注があるもの、未公表のもの、ページ内で表記が食い違うもの、シートの行と1対1に対応しないものは入れず「—」のままです。必殺ワザの名前はシートのままです。<br>
   このページは個人が作った非公式の試作です。検証窓・任天堂とは関係ありません。表示内容の正確さは保証しません。実際の対戦ではトレーニングモードで確認してください。<br>
   並びは反撃チェックと同じ種類順（弱・強、スマッシュ、空中、必殺、コマンド、そのうしろにつかみ）です。多段のダメージはシートにある各段のままで、合計は作っていません。1on1補正ありは、表示するダメージだけ基礎ダメージの1.2倍です。ガード硬直とガード有利は変わりません。発生・全体F・ガード有利は反撃チェックと同じ読み方で、読めない値は「—」です。
 </footer>

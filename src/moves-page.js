@@ -47,6 +47,8 @@
     };
     let moves = ch.moves || [];
     if (state.slot && Mii.isMiiName(ch.name)) moves = Mii.filterBySlot(moves, state.slot);
+    const book = window.__MOVE_NAMES__ && window.__MOVE_NAMES__.chars ? window.__MOVE_NAMES__.chars[ch.name] : null;
+    form.officialNames = book && book.names ? book.names : null;
     return L.buildRows({ moves: moves }, C, form);
   }
   function writeHash() {
@@ -75,7 +77,8 @@
     rememberOo(state.oo);
     const rows = rowsOf(ch);
     const named = rows.filter((r) => r.name).length;
-    const bits = [ch.name, rows.length + "技", "技名あり " + named];
+    const wikiNamed = rows.filter((r) => r.nameSrc === "wiki").length;
+    const bits = [ch.name, rows.length + "技", "技名あり " + named + (wikiNamed ? "（うちWiki " + wikiNamed + "）" : "")];
     bits.push(state.oo ? "1on1補正あり（ダメージ×1.2）" : "1on1補正なし（基礎ダメージ）");
     if (ch.name === "ジョーカー") bits.push(state.arsene ? "アルセーヌ" : "アルセーヌなし");
     if (ch.name === "勇者") bits.push(state.crit ? "会心の一撃" : "会心なし");
@@ -105,12 +108,19 @@
         const advCls = r.adv === "" ? "" : r.adv.startsWith("+") ? "pos" : r.adv.startsWith("-") ? "neg" : "zero";
         const note = r.note ? `<span class="note">${esc(r.note)}</span>` : "";
         return `<tr><th class="col-kind" scope="row"><span class="kind">${esc(r.kind)}</span>${note}</th>` +
-          `<td class="col-name">${blank(r.name)}</td>` +
+          `<td class="col-name${r.nameSrc === "wiki" ? " wk" : ""}">${blank(r.name)}</td>` +
           `<td class="col-dmg">${blank(r.damage)}</td>` +
           `<td class="col-num">${blank(r.startup)}</td>` +
           `<td class="col-num">${blank(r.total)}</td>` +
           `<td class="col-num ${advCls}">${blank(r.adv)}</td></tr>`;
       }).join("");
+    }
+    const srcEl = $("nameSrc");
+    if (srcEl) {
+      const s = N.officialSource(window.__MOVE_NAMES__, ch.name);
+      srcEl.innerHTML = s
+        ? `このキャラの通常ワザ名の出典: <a href="${esc(s.url)}" target="_blank" rel="noopener">大乱闘スマッシュブラザーズWiki「${esc(s.page)}」</a>`
+        : "このキャラは、出典を確かめられた通常ワザ名がまだありません。";
     }
     writeHash();
   }
