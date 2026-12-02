@@ -1,0 +1,1451 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0e1116" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3f5f7" media="(prefers-color-scheme: light)">
+<title>技とダメージ — スマブラSP 確定反撃チェッカー</title>
+<style>/* 5ページ共通のナビ。390px は5列、広い画面は説明文も出す。 */
+.sitenav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:100%;max-width:1040px;margin:0 auto;padding:8px 12px 6px;box-sizing:border-box}
+.sitenav .entry{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;min-height:0;margin:0;padding:6px 4px 7px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);text-decoration:none;text-align:center}
+.sitenav .ename{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;width:100%;font-size:11px;line-height:1.25;font-weight:800}
+.sitenav .ename .short{display:none}
+@media (max-width:520px){
+  .sitenav .ename .full{display:none}
+  .sitenav .ename .short{display:inline}
+  .sitenav .ename{-webkit-line-clamp:1;font-size:12px}
+}
+.sitenav .entry small{display:none;color:var(--sub);font-size:12px;font-weight:650;line-height:1.35}
+.sitenav .entry[aria-current="page"]{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent);background:color-mix(in srgb,var(--accent) 18%,var(--card))}
+.sitenav .thumb{display:flex;align-items:center;justify-content:center;gap:3px;width:100%;height:58px;border-radius:8px;background:color-mix(in srgb,var(--bg) 78%,var(--card));overflow:hidden}
+.sitenav .thumb img{width:28px;height:28px;max-width:none;object-fit:contain;flex:none}
+.sitenav .vs{font-size:10px;font-weight:800;color:var(--sub)}
+.thumb-sheet{justify-content:flex-start;padding:3px 4px;gap:3px}
+.sitenav .thumb-sheet > img{width:26px;height:26px}
+.thumb-dmg{padding:4px 5px}
+.thumb-dmg .sheet{flex:1;width:100%}
+.sheet{display:flex;flex-direction:column;justify-content:center;gap:1px;flex:1;min-width:0;font-size:10px;font-weight:750;line-height:1.15;color:var(--text)}
+.sheet span{display:flex;justify-content:space-between;gap:3px;height:auto;background:none;border-radius:0}
+.sheet b{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:800}
+.thumb-tier{flex-direction:column;align-items:stretch;padding:6px 7px;gap:3px}
+.thumb-tier i{display:flex;align-items:center;height:12px;border-radius:3px;font-style:normal;font-size:9px;font-weight:800;line-height:1;padding-left:3px;color:#fff}
+.thumb-tier i:nth-child(1){background:#d64545}
+.thumb-tier i:nth-child(2){background:#e07a2f;width:78%}
+.thumb-tier i:nth-child(3){background:#e0b030;width:56%;color:#1c1404}
+.thumb-top8{flex-direction:column;align-items:stretch;padding:4px 5px;gap:2px}
+.winlabel{align-self:center;font-size:9px;font-weight:800;letter-spacing:.04em;line-height:1.2;color:#fff;background:#e23b4a;border-radius:4px;padding:1px 5px}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:3px;width:100%}
+.place{display:flex;flex-direction:column;align-items:center;gap:0;min-width:0}
+.place b{font-size:9px;line-height:1;font-weight:800;color:var(--sub)}
+.sitenav .place img{width:20px;height:20px}
+.sitenav .place.p1 img{width:26px;height:26px}
+.place.p1 b{color:var(--text)}
+@media (min-width:900px){
+  .sitenav{gap:8px;padding:10px 12px 8px}
+  .sitenav .entry{align-items:flex-start;text-align:left;padding:8px;border-radius:16px;gap:4px}
+  .sitenav .ename{font-size:15px;-webkit-line-clamp:1}
+  .sitenav .entry small{display:block}
+  .sitenav .thumb{height:104px;border-radius:12px;gap:6px}
+  .sitenav .thumb img,.sitenav .thumb-sheet > img,.sitenav .place.p1 img{width:48px;height:48px}
+  .sitenav .vs{font-size:13px}
+  .sheet{font-size:13px;gap:3px}
+  .thumb-tier{padding:10px 12px;gap:5px}
+  .thumb-tier i{height:16px;font-size:11px;border-radius:4px}
+  .thumb-top8{padding:8px 10px;gap:4px}
+  .winlabel{font-size:12px;padding:2px 8px}
+  .podium{gap:10px}
+  .place b{font-size:12px}
+  .sitenav .place img{width:36px;height:36px}
+}
+:root{
+  --bg:#0e1116;--card:#171c24;--line:#313846;--text:#f2f5f8;--sub:#c5ced8;
+  --accent:#6cb4ff;--on-accent:#04121f;--sure:#3ddc84;--bad:#ff9b9b;--warn:#fbbf24;
+  --kind:6.4rem;--name:7.8rem;
+  color-scheme:dark
+}
+@media (prefers-color-scheme: light){
+  :root{
+    --bg:#f3f5f7;--card:#fff;--line:#d5dbe3;--text:#14181f;--sub:#3d4754;
+    --accent:#0b6bcb;--on-accent:#fff;--sure:#067a3a;--bad:#9f1d1d;--warn:#8a5a00;
+    color-scheme:light
+  }
+}
+@media (min-width:900px){
+  :root{--kind:8rem;--name:12rem}
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;font-size:15px;line-height:1.35}
+body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.headbar{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:max(6px,env(safe-area-inset-top)) 0 6px;border-bottom:1px solid var(--line)}
+.headbar h1{font-size:16px;margin:0;padding:0 12px;font-weight:750}
+.headbar h1 small{display:block;color:var(--sub);font-weight:500;font-size:12px}
+.headbar .sitenav{padding-top:4px;padding-bottom:2px}
+@media (max-width:480px){
+  .headbar h1{font-size:14px;line-height:1.15;padding-left:8px;padding-right:8px}
+  .headbar h1 small{display:none}
+  .headbar .sitenav{padding-left:8px;padding-right:8px}
+}
+.filters{padding:6px 12px 0;display:flex;flex-direction:column;gap:6px}
+.frow{display:flex;gap:6px;align-items:center}
+.frow.oo{flex-wrap:wrap}
+.oolab{align-self:center;color:var(--sub);font-size:13px;font-weight:700;white-space:nowrap}
+.cbtn{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:4px 10px;text-align:left}
+.cbtn .face{width:40px;height:40px;object-fit:contain;flex:none}
+.cbtn .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:750}
+.cbtn .dd{color:var(--sub)}
+.st{color:var(--warn)}
+.chips{display:flex;gap:6px;align-items:center;overflow-x:auto;padding-bottom:2px}
+.chips button{flex:0 0 auto;min-height:44px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);white-space:nowrap}
+.chips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:750}
+#slots.chips{flex-wrap:wrap;overflow:visible}
+#slots[hidden],#ars[hidden],#crit[hidden],#ink[hidden]{display:none}
+.meta{color:var(--sub);font-size:12px;margin:0;padding:0 0 6px}
+.banner{margin:0 0 6px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--warn) 18%,var(--card));color:var(--text);font-size:12px}
+.scroller{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top;font-weight:650;text-align:left}
+thead th{position:sticky;top:0;z-index:2;background:var(--card);font-size:12px;color:var(--sub);font-weight:750}
+.col-kind,.col-name{position:sticky;z-index:1;background:var(--bg)}
+.col-kind{left:0;width:var(--kind);min-width:var(--kind);max-width:var(--kind)}
+.col-name{left:var(--kind);width:var(--name);min-width:var(--name);max-width:var(--name);box-shadow:1px 0 0 var(--line)}
+thead .col-kind,thead .col-name{z-index:4;background:var(--card)}
+.col-dmg{min-width:8rem;font-weight:750;overflow-wrap:anywhere}
+@media (max-width:899px){
+  .kind{font-size:13px}
+  .col-kind,.col-name{padding-left:4px;padding-right:4px}
+  .col-dmg{width:calc(100vw - var(--kind) - var(--name));max-width:calc(100vw - var(--kind) - var(--name));min-width:0}
+}
+.col-num{min-width:4.4rem;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.col-num{font-weight:650}
+.kind{display:block;font-weight:800}
+.note{display:block;color:var(--sub);font-size:11px;font-weight:500;margin-top:2px}
+.blank{color:var(--sub);font-weight:650}
+.pos{color:var(--sure);font-weight:750}
+.neg{color:var(--bad);font-weight:750}
+.zero{font-weight:750}
+tbody tr:nth-child(odd){background:var(--bg)}
+tbody tr:nth-child(even){background:var(--card)}
+tbody tr:nth-child(odd) .col-kind,tbody tr:nth-child(odd) .col-name{background:var(--bg)}
+tbody tr:nth-child(even) .col-kind,tbody tr:nth-child(even) .col-name{background:var(--card)}
+.empty{padding:24px 12px;color:var(--sub)}
+footer{flex:none;padding:8px 12px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line);color:var(--sub);font-size:11px;background:var(--bg)}
+@media (max-width:480px){
+  footer{max-height:120px;overflow:auto}
+  .filters{padding-left:8px;padding-right:8px}
+}
+#picker{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column}
+#picker[hidden]{display:none}
+.pkHead{padding:max(10px,env(safe-area-inset-top)) 12px 8px;border-bottom:1px solid var(--line)}
+.pkTop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+#pkClose{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+#pkQ{width:100%;min-height:44px;font-size:16px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 10px}
+#pkBody{flex:1;overflow:auto;padding:8px 12px 20px}
+#pkBody h3{font-size:12px;color:var(--sub);margin:8px 0 6px}
+.recents{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.recents .ch{flex:0 0 auto;min-width:112px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ch{display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:8px 4px;font-size:13px;line-height:1.25;min-height:112px;text-align:center}
+.ch img{width:64px;height:64px;object-fit:contain}
+.ch .nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%;font-weight:700}
+.ch .no{display:block;font-size:11px;color:var(--sub)}
+.ch.on{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+.pkNote{color:var(--sub);font-size:12px;margin-top:10px}
+@media (min-width:800px){
+  .grid{grid-template-columns:repeat(6,1fr)}
+}
+body.noscroll{overflow:hidden}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto !important}}
+</style>
+</head>
+<body>
+<header class="headbar">
+  <h1>技とダメージ<small>シートにある技名と基礎ダメージ</small></h1>
+  <nav class="sitenav" aria-label="ページ"><a class="entry" href="index.html"><span class="thumb" aria-hidden="true"><img src="fighters/0/1.webp" alt="" width="64" height="64"><span class="vs">対</span><img src="fighters/1/1.webp" alt="" width="64" height="64"></span><span class="ename"><span class="full">確定反撃チェック</span><span class="short">反撃</span></span><small>ガードしたあと、どの技で返せるか</small></a><a class="entry" href="table.html"><span class="thumb thumb-sheet" aria-hidden="true"><img src="fighters/0/1.webp" alt="" width="64" height="64"><span class="sheet"><span>上強<b>5</b></span><span>横強<b>5</b></span><span>空前<b>16</b></span></span></span><span class="ename"><span class="full">技表</span><span class="short">技表</span></span><small>全キャラの技を、発生や有利で見くらべる</small></a><a class="entry" href="moves.html" aria-current="page"><span class="thumb thumb-dmg" aria-hidden="true"><span class="sheet"><span>NB<b>5</b></span><span>横B<b>7</b></span><span>上強<b>5.5</b></span></span></span><span class="ename"><span class="full">技ダメージ</span><span class="short">ダメージ</span></span><small>キャラごとの技名と基礎ダメージ</small></a><a class="entry" href="tier.html"><span class="thumb thumb-tier" aria-hidden="true"><i>S</i><i>A</i><i>B</i></span><span class="ename"><span class="full">ティアメーカー</span><span class="short">ティア</span></span><small>キャラを段に並べて、画像にする</small></a><a class="entry" href="result.html"><span class="thumb thumb-top8" aria-hidden="true"><span class="winlabel">WINNER</span><span class="podium"><span class="place p1"><img src="fighters/0/1.webp" alt="" width="64" height="64"><b>1</b></span><span class="place"><img src="fighters/1/1.webp" alt="" width="64" height="64"><b>2</b></span><span class="place"><img src="fighters/2/1.webp" alt="" width="64" height="64"><b>3</b></span></span></span><span class="ename"><span class="full">リザルトメーカー</span><span class="short">リザルト</span></span><small>大会の順位表とTop8の画像を作る</small></a></nav>
+</header>
+<div class="filters">
+  <div class="frow">
+    <button type="button" id="charBtn" class="cbtn" aria-haspopup="dialog">キャラ</button>
+  </div>
+  <div class="frow oo">
+    <div id="oo" class="chips" role="group" aria-label="1on1補正">
+      <span class="oolab">1on1補正</span>
+      <button type="button" id="ooOff" data-oo="0">なし</button>
+      <button type="button" id="ooOn" data-oo="1">あり</button>
+    </div>
+    <div id="ars" class="chips" role="group" aria-label="アルセーヌ" hidden>
+      <span class="oolab">アルセーヌ</span>
+      <button type="button" id="arsOff" data-ars="0" aria-pressed="true">なし</button>
+      <button type="button" id="arsOn" data-ars="1" aria-pressed="false">あり</button>
+    </div>
+    <div id="crit" class="chips" role="group" aria-label="会心の一撃" hidden>
+      <span class="oolab">会心の一撃</span>
+      <button type="button" id="critOff" data-crit="0" aria-pressed="true">なし</button>
+      <button type="button" id="critOn" data-crit="1" aria-pressed="false">あり</button>
+    </div>
+    <div id="ink" class="chips" role="group" aria-label="インク" hidden>
+      <span class="oolab">インク</span>
+      <button type="button" id="inkOff" data-ink="0" aria-pressed="true">あり</button>
+      <button type="button" id="inkOn" data-ink="1" aria-pressed="false">切れ</button>
+    </div>
+  </div>
+  <div id="slots" class="chips" role="toolbar" aria-label="Miiの必殺番号" hidden></div>
+  <div class="meta" id="meta">読み込み中</div>
+</div>
+<div class="scroller" id="scroll">
+  <table>
+    <thead>
+      <tr>
+        <th class="col-kind" scope="col">種類</th>
+        <th class="col-name" scope="col">技名</th>
+        <th class="col-dmg" scope="col">ダメージ</th>
+        <th class="col-num" scope="col">発生</th>
+        <th class="col-num" scope="col">全体F</th>
+        <th class="col-num" scope="col">ガード有利</th>
+      </tr>
+    </thead>
+    <tbody id="body"></tbody>
+  </table>
+</div>
+<footer>
+  <a href="index.html">反撃チェック</a> · <a href="table.html">全技のフレーム表</a> · <a href="tier.html">ティア表</a> · <a href="result.html">リザルト</a><br>
+  フレームデータ: <a id="srcLink" href="https://docs.google.com/spreadsheets/d/15SClMwvDIqovtO3DJnf1GGIteH35UX3IM7-mnbdG6eE/edit" target="_blank" rel="noopener">スマブラSP検証窓</a>（<a href="https://w.atwiki.jp/smashsp_kensyou/" target="_blank" rel="noopener">スマブラSPECIAL 検証wiki</a>）のフレームシートに書いてある技名と基礎ダメージだけを表示しています。シートに技名やダメージが無い行は「—」です。書いていない値は足していません。<br>
+  このページは個人が作った非公式の試作です。検証窓・任天堂とは関係ありません。表示内容の正確さは保証しません。実際の対戦ではトレーニングモードで確認してください。<br>
+  並びは反撃チェックと同じ種類順（弱・強、スマッシュ、空中、必殺、コマンド、そのうしろにつかみ）です。多段のダメージはシートにある各段のままで、合計は作っていません。1on1補正ありは、表示するダメージだけ基礎ダメージの1.2倍です。ガード硬直とガード有利は変わりません。発生・全体F・ガード有利は反撃チェックと同じ読み方で、読めない値は「—」です。
+</footer>
+<div id="picker" hidden role="dialog" aria-modal="true" aria-labelledby="pkTitle">
+  <div class="pkHead">
+    <div class="pkTop"><b id="pkTitle">キャラを選ぶ</b><button type="button" id="pkClose">閉じる</button></div>
+    <input id="pkQ" type="search" placeholder="名前・読み・番号（mario / まりお）" autocomplete="off" enterkeyhint="search" aria-label="キャラを検索">
+  </div>
+  <div id="pkBody"></div>
+</div>
+<script>/* 確定反撃の計算ロジック（ブラウザ / Node 共通）
+ * 根拠: スマブラSPECIAL 検証wiki「ガード硬直差の計算方法」「ガード硬直」
+ *  - ガード側の有利F = 攻撃側の後隙 − ガード硬直（ヒットストップは双方同数なので相殺）
+ *    地上技・必殺ワザ: 後隙 = 全体F − 判定が出たF
+ *    空中攻撃（着地際）: 後隙 = 着地隙（着地直前に当てた場合の最小値）
+ *  - 反撃に必要なF（ガード硬直が終わってから）:
+ *    ガーキャン上B・上スマ: 発生F / ガーキャン空中攻撃: ジャンプ踏切(通常3F)+発生F
+ *    ガーキャンつかみ: 4F+発生F / シールド解除からの技: 11F+発生F
+ *    ジャストシールド: 攻撃側の後隙+3F、ガード解除11Fとつかみ4Fが不要
+ */
+(function (root) {
+  "use strict";
+  const SHIELD_DROP = 11, GRAB_EXTRA = 4, PERFECT_SHIELD_BONUS = 3;
+  /* 表示ラベルのしきい値（ここだけ変えれば画面・テストに反映される）
+   *  severeMax: 猶予が 0〜severeMax F なら「シビア」（最速から1〜2F遅れると間に合わない）
+   *  easyMin:   猶予が easyMin F 以上なら「余裕」（最速から7F≒0.12秒以上遅れても間に合う）
+   */
+  const THRESHOLDS = { severeMax: 2, easyMin: 8 };
+  const SEQ_RE = /Hit|連|〆|派生/;
+  const STARTER_SEQ = /^(弱1|横強1|空N1|空前1)/;
+  // シートが同じ技に別行で書いた状態。倍率しか無い状態はここへ足さない。
+  const CRIT_RE = /会心の一撃/;
+  const INK_RE = /インク切れ/;
+  /** 印の行があるとき、on ならその行だけ、off なら印の行を除く。印が無ければそのまま */
+  function applyMark(current, source, re, on) {
+    const marked = [];
+    for (let i = 0; i < source.length; i++) if (re.test(source[i].label || "")) marked.push(source[i]);
+    if (!marked.length) return { rows: current, used: false };
+    if (on) return { rows: marked, used: true };
+    const rest = [];
+    for (let i = 0; i < current.length; i++) if (!re.test(current[i].label || "")) rest.push(current[i]);
+    if (!rest.length) return { rows: current, used: false };
+    return { rows: rest, used: false };
+  }
+
+  const maxOf = (a) => Math.max.apply(null, a);
+  const minOf = (a) => Math.min.apply(null, a);
+  /** 1行の中の判定名。シートの行ラベルが数字の個数と一致するときだけその名前を使い、それ以外は hit1 / hit2 */
+  function partNames(row, n) {
+    const label = String((row && row.label) || "").trim();
+    if (n === 1) return [label || "hit1"];
+    const parts = label.split(/[/、]/).map((s) => s.trim()).filter(Boolean);
+    if (parts.length === n) return parts;
+    const names = [];
+    for (let i = 0; i < n; i++) names.push("hit" + (i + 1));
+    return names;
+  }
+  /** ダメージと硬直の個数が一致するときだけ、同じ行の判定を対応づける。合わなければ null（推測しない） */
+  function pairedHitboxes(row, advOf) {
+    // 溜め・状況の幅は判定が2つあるのではない。対にすると名前を作ることになる
+    if (row && row.stunSpan) return null;
+    const damages = row && Array.isArray(row.damage) ? row.damage : null;
+    const stuns = row && Array.isArray(row.stun) ? row.stun : null;
+    if (!damages || !stuns || !damages.length || damages.length !== stuns.length) return null;
+    for (let i = 0; i < damages.length; i++) {
+      if (typeof damages[i] !== "number" || Number.isNaN(damages[i])) return null;
+      if (typeof stuns[i] !== "number" || Number.isNaN(stuns[i])) return null;
+    }
+    const names = partNames(row, damages.length);
+    return damages.map((damage, i) => ({ name: names[i], damage: damage, stun: stuns[i], adv: advOf(stuns[i]) }));
+  }
+  function hasHit(row) {
+    return !!row.active && (row.damage == null || maxOf(row.damage) > 0);
+  }
+  function firstHitRow(move) {
+    // 着地判定（ランディングフォース）は技の出だしではないので発生Fの算出から除く
+    return move.rows.find((r) => hasHit(r) && !r.label.includes("着地")) || null;
+  }
+  function startupOf(move) {
+    const r = move.category === "grab" ? move.rows.find((x) => x.label === "その場" && x.active) : firstHitRow(move);
+    return r ? r.active.starts[0] : null;
+  }
+  function lastStart(row) {
+    // open（20-*）は終わりFがシートに無い。開始Fを最速として使い、終わり際は作らない
+    if (row.active.open) return row.active.starts[row.active.starts.length - 1];
+    return row.active.rehit ? row.active.end : row.active.starts[row.active.starts.length - 1];
+  }
+
+  /** 攻撃側の技をガードしたときのガード側有利F。
+   * primary: 最速判定（多段技は最終段）をガードした場合 / worst: いちばん遅い判定の終わり際をガードした場合
+   * o.arsene: 真のとき、アルセーヌの段がある技はその段のガード硬直と全体Fを使う。段が無い技は通常のまま
+   * o.crit: 真のとき、会心の一撃の行がある技はその行の硬直とダメージを使う。初期は通常の段
+   * o.ink: 真のとき、インク切れの行がある技はその行を使う。初期はインクあり（通常の段）。硬直か全体Fが読めない行は使わない */
+  function shieldAdvantage(move, o) {
+    o = o || {};
+    if (move.category === "grab") return { ok: false, reason: "つかみはガードできない" };
+    if (move.projectile) return { ok: false, reason: "飛び道具（防御側だけにヒットストップ・距離で変わる）のため計算対象外" };
+    if (move.specialShield) return { ok: false, reason: "ガードさせた際の特殊仕様がある（シート備考）ため計算対象外" };
+    // 空中（着地）の必殺は、空中攻撃と同じく着地隙で後隙を出す（全体Fは使わない）
+    const isAir = move.category === "aerial" || !!move.landingVariant;
+    const candidates = move.rows.filter((r) => {
+      if (!hasHit(r) || !r.stun) return false;
+      if (isAir) return true;
+      return r.total != null;
+    });
+    // 開始が全体Fより後の窓は、溜め最大など別バージョンが短い全体Fに載っているだけ。
+    // ただし全部がそうなら（召喚の持続など）従来どおりその行を使う。
+    const inWindow = candidates.filter((r) => isAir || r.active.starts[0] <= r.total);
+    const rows = inWindow.length ? inWindow : candidates;
+    if (!rows.length) {
+      const why = move.rows.some(hasHit)
+        ? (isAir ? "ガード硬直が読めない" : "全体フレームかガード硬直がシートに無い／可変")
+        : "攻撃判定の値が無い";
+      return { ok: false, reason: why };
+    }
+    // 通常とアルセーヌが同じ技に並ぶときは、通常の段だけで有利を出す（アルセーヌは内訳だけ）
+    // アルセーヌありのときは、最初のアルセーヌ行から末尾までを使う。下強の持続のように
+    // その行のあとに並ぶ段も、シートに書いてある硬直と全体Fのまま使う（数値は作らない）
+    const arseneAt = rows.findIndex((r) => /アルセーヌ/.test(r.label));
+    const baseRows = rows.filter((r) => !/アルセーヌ/.test(r.label));
+    let use = baseRows.length && baseRows.length < rows.length ? baseRows : rows;
+    let usedArsene = false;
+    if (o.arsene && arseneAt >= 0) {
+      use = rows.slice(arseneAt);
+      usedArsene = true;
+    }
+    // 会心・インク切れは通常の段と交互に並ぶ。アルセーヌのように「最初の印から末尾」にはしない。
+    // 印の行だけ硬直とダメージが違い、全体Fの空欄は結合セル（直前行と同じ）として既に入っている。
+    const critPick = applyMark(use, rows, CRIT_RE, !!o.crit);
+    use = critPick.rows;
+    const usedCrit = critPick.used;
+    const inkPick = applyMark(use, rows, INK_RE, !!o.ink);
+    use = inkPick.rows;
+    const usedInk = inkPick.used;
+    // 前と後ろの両方がある技は、密着している正面の段だけを使う
+    if (use.some((r) => /（前）/.test(r.label)) && use.some((r) => /（後）/.test(r.label))) {
+      use = use.filter((r) => !/（後）/.test(r.label));
+    }
+    // 着地隙 L での空中有利。条件が複数あるときは、条件ごとにこの式を使う
+    function stunEnds(row) {
+      const hi = maxOf(row.stun);
+      const lo = row.stunSpan ? minOf(row.stun) : hi;
+      return { lo: lo, hi: hi, span: lo !== hi };
+    }
+    // 幅が1つだけのとき、きびしい端の反対。全体Fと硬直が両方幅のときは null（対応を作らない）
+    function otherEnd(harsh, loose, spans) {
+      if (spans !== 1 || loose == null || loose === harsh) return null;
+      return loose;
+    }
+    function airBlock(useRows, lag, lagHi) {
+      if (lag == null || !useRows.length) return null;
+      const seqAir = useRows.some((r) => SEQ_RE.test(r.label));
+      const row = seqAir ? useRows[useRows.length - 1] : useRows[0];
+      const late = useRows.some((r) => r.active && r.active.open);
+      const f = (r, atEnd) => (r.label.includes("着地") ? lag - (atEnd && !r.active.open ? r.active.end : r.active.starts[0]) - maxOf(r.stun) : lag - maxOf(r.stun));
+      const prim = f(row, false);
+      const worstAir = late ? prim : Math.min.apply(null, useRows.map((r) => f(r, true)));
+      const base = row.label.includes("着地") ? lag - row.active.starts[0] : lag;
+      const ofStun = (s) => base - s;
+      const se = stunEnds(row);
+      const lagSpan = typeof lagHi === "number" && lagHi !== lag;
+      const at = (lg, st) => (row.label.includes("着地") ? lg - row.active.starts[0] - st : lg - st);
+      const loose = otherEnd(prim, se.span ? at(lag, se.lo) : (lagSpan ? at(lagHi, se.hi) : prim), (se.span ? 1 : 0) + (lagSpan ? 1 : 0));
+      return {
+        seq: seqAir, pRow: row, lateUnknown: late, primary: prim, worst: worstAir, loose: loose,
+        detail: useRows.map((r) => ({ label: r.label || "本体", stun: r.stun, adv: f(r, false) })),
+        hitboxes: pairedHitboxes(row, ofStun), advOf: ofStun,
+      };
+    }
+    // 会心・インク切れだけの複数行は、ラベルに Hit が残らない。シートの並びの最後を最終段にする
+    const formSeq = use.length > 1 && (use.every((r) => CRIT_RE.test(r.label || "")) || use.every((r) => INK_RE.test(r.label || "")));
+    const seq = use.some((r) => SEQ_RE.test(r.label)) || formSeq;
+    const pRow0 = seq ? use[use.length - 1] : use[0];
+    const caseSpecs = isAir && Array.isArray(move.landingCases) && move.landingCases.length >= 1 ? move.landingCases : null;
+    // ヒットするとバウンドし、その行だけ全体Fが書いてあるときは、空振りの着地隙ではなくその全体F。
+    // 備考が条件別に着地隙を書いているときは、その数字を使う（バウンド行では置き換えない）
+    const bounce = isAir && !caseSpecs ? move.rows.find((r) => r.label === "バウンド" && r.damage == null && !r.stun && r.total != null) : null;
+    const L = bounce ? bounce.total : move.landingLag;
+    // 終わりが '*' の判定は、終わり際の有利Fを数字にしない
+    let lateUnknown = use.some((r) => r.active && r.active.open);
+    let pRow = pRow0, multi = seq, primary, worst, loose = null, detail = [], advOf, hitboxes;
+    let landingCases = null, landingName = "", harshLag = null;
+    const groundAdv = (r, late) => r.total - (late ? r.active.end : r.active.starts[0]) - maxOf(r.stun);
+    if (isAir && caseSpecs) {
+      const computed = [];
+      for (let i = 0; i < caseSpecs.length; i++) {
+        const c = caseSpecs[i];
+        if (!c || typeof c.lag !== "number" || !c.name) continue;
+        let subset = use;
+        if (Array.isArray(c.labels) && c.labels.length) subset = use.filter((r) => c.labels.indexOf(r.label) >= 0);
+        const sub = airBlock(subset, c.lag);
+        if (!sub) continue;
+        computed.push({ name: String(c.name), lag: c.lag, adv: sub.primary, sub: sub });
+      }
+      if (computed.length < 1) return { ok: false, reason: "着地隙の条件を分けられない" };
+      let harsh = computed[0];
+      for (let i = 1; i < computed.length; i++) if (computed[i].adv < harsh.adv) harsh = computed[i];
+      landingCases = computed.map((c) => ({ name: c.name, lag: c.lag, adv: c.adv }));
+      landingName = computed.filter((c) => c.adv === harsh.adv).map((c) => c.name).join("・");
+      harshLag = harsh.lag;
+      const sub = harsh.sub;
+      multi = sub.seq; pRow = sub.pRow; lateUnknown = sub.lateUnknown;
+      primary = sub.primary; worst = sub.worst; loose = sub.loose; detail = sub.detail; advOf = sub.advOf; hitboxes = sub.hitboxes;
+    } else if (isAir) {
+      if (L == null) return { ok: false, reason: "着地隙がシートに無い" };
+      const lagHi = bounce
+        ? (typeof bounce.totalHi === "number" ? bounce.totalHi : null)
+        : (typeof move.landingLagHi === "number" ? move.landingLagHi : null);
+      const sub = airBlock(use, L, lagHi);
+      multi = sub.seq; pRow = sub.pRow; lateUnknown = sub.lateUnknown;
+      primary = sub.primary; worst = sub.worst; loose = sub.loose; detail = sub.detail; advOf = sub.advOf; hitboxes = sub.hitboxes;
+    } else {
+      const hit = seq ? lastStart(pRow) : pRow.active.starts[0];
+      const se = stunEnds(pRow);
+      const totalLo = pRow.total;
+      const totalHi = typeof pRow.totalHi === "number" ? pRow.totalHi : totalLo;
+      const totalSpan = totalHi !== totalLo;
+      primary = totalLo - hit - se.hi;
+      loose = otherEnd(primary, se.span ? totalLo - hit - se.lo : totalHi - hit - se.hi, (se.span ? 1 : 0) + (totalSpan ? 1 : 0));
+      worst = lateUnknown ? primary : Math.min.apply(null, use.map((r) => groundAdv(r, true)));
+      detail = use.map((r) => ({ label: r.label || "本体", stun: r.stun, total: r.total, hitFrame: r.active.starts[0], adv: groundAdv(r, false) }));
+      advOf = (s) => totalLo - hit - s;
+      hitboxes = pairedHitboxes(pRow, advOf);
+    }
+    // 主数値に使った段だけ。硬直が違う判定の有利は、同じ発生F・同じ後隙から引く。多段の他の段は混ぜない
+    // 着地の条件があるときは、条件ごとの有利（その条件のきびしい判定）も範囲に入れる
+    const pool = [];
+    if (hitboxes && hitboxes.length) for (let i = 0; i < hitboxes.length; i++) pool.push(hitboxes[i].adv);
+    else pool.push(primary);
+    if (loose != null) pool.push(loose);
+    if (landingCases) for (let i = 0; i < landingCases.length; i++) pool.push(landingCases[i].adv);
+    const advMin = minOf(pool);
+    const advMax = maxOf(pool);
+    const lagForAlt = harshLag != null ? harshLag : L;
+    const alt = rows.filter((r) => use.indexOf(r) < 0).map((r) => ({
+      label: r.label,
+      adv: isAir ? (lagForAlt == null ? null : (r.label.includes("着地") ? lagForAlt - r.active.starts[0] - maxOf(r.stun) : lagForAlt - maxOf(r.stun))) : groundAdv(r, false),
+    }));
+    const damage = pRow.damage && pRow.damage.length ? maxOf(pRow.damage) : null;
+    const total = pRow.total == null ? null : pRow.total;
+    const shownLag = isAir ? (harshLag != null ? harshLag : move.landingLag) : null;
+    const seOut = stunEnds(pRow);
+    const totalHi = typeof pRow.totalHi === "number" && pRow.totalHi !== pRow.total ? pRow.totalHi : null;
+    return {
+      ok: true, primary, loose, worst: Math.min(worst, primary), lateUnknown, primaryStun: maxOf(pRow.stun),
+      stunSpan: seOut.span, stunLo: seOut.lo, stunHi: seOut.hi,
+      primaryLabel: pRow.label || "", multiHit: multi, aerial: isAir, landingLag: shownLag, landingName: landingName, landingCases: landingCases, bounceLag: bounce ? bounce.total : null, alt, damage, total, totalHi, detail, hitboxes, advMin, advMax, usedArsene, usedCrit, usedInk,
+    };
+  }
+
+  /** 表の1行分。読めない値は null（画面では —）。有利は shieldAdvantage と同じ */
+  function listFrames(move, o) {
+    const startup = startupOf(move);
+    const isAir = move.category === "aerial" || !!move.landingVariant;
+    const landing = isAir && move.landingLag != null ? move.landingLag : null;
+    const adv = shieldAdvantage(move, o);
+    const activeRows = (move.rows || []).filter((r) => r.active);
+    const activeEnd = !activeRows.length || activeRows.some((r) => r.active.open) ? null : Math.max.apply(null, activeRows.map((r) => r.active.end));
+    const landingMax = isAir && move.landingLagHi != null && landing != null && move.landingLagHi !== landing ? move.landingLagHi : null;
+    if (!adv.ok) {
+      const r = firstHitRow(move);
+      const span = r && r.stunSpan && r.stun && r.stun.length > 1;
+      return {
+        startup, activeEnd, landing, landingMax, adv: null, advMin: null, advMax: null,
+        total: r && r.total != null ? r.total : null,
+        totalMax: r && r.totalHi != null && r.totalHi !== r.total ? r.totalHi : (r && r.total != null ? r.total : null),
+        damage: r && r.damage && r.damage.length ? maxOf(r.damage) : null,
+        stun: r && r.stun && r.stun.length ? (span ? minOf(r.stun) : maxOf(r.stun)) : null,
+        stunMax: r && r.stun && r.stun.length ? maxOf(r.stun) : null,
+      };
+    }
+    return {
+      startup, activeEnd, total: adv.total,
+      totalMax: adv.totalHi != null ? adv.totalHi : adv.total,
+      landing, landingMax,
+      damage: adv.damage,
+      stun: adv.stunSpan ? adv.stunLo : adv.primaryStun,
+      stunMax: adv.stunSpan ? adv.stunHi : adv.primaryStun,
+      adv: adv.primary, advMin: adv.advMin, advMax: adv.advMax,
+    };
+  }
+
+  function isStarter(move) {
+    if (move.seqOf && !STARTER_SEQ.test(move.name)) return false;
+    if (move.name.startsWith("10連")) return false;
+    const fr = firstHitRow(move);
+    if (fr && /^派生([2-9]|10)/.test(fr.label)) return false;
+    return true;
+  }
+
+  /** ガード側キャラの反撃候補（経路つき） */
+  function punishOptions(ch, material) {
+    const out = [];
+    const js = ch.jumpsquat;
+    for (const m of ch.moves) {
+      if (m.landingVariant || m.versionLabel === "空中" || m.derivedAir) continue; // 空中版は攻撃側の見方。反撃手段は地上版を使う
+      if (material && m.material && m.material !== material) continue;
+      if (!isStarter(m)) continue;
+      const st = startupOf(m);
+      if (st == null) continue;
+      const v = m.variant || "";
+      let route = null;
+      if (m.category === "grab") route = "grab";
+      else if (m.category === "aerial") route = "jump";
+      else if (m.category === "special" && m.group === "上B") route = v.includes("空中") && !v.includes("地上") ? null : "oos";
+      else if (m.category === "ground" && m.name.startsWith("上スマッシュ")) route = "oos";
+      else if (m.category === "ground" || m.category === "command" || m.category === "special") {
+        if (/ダッシュ攻撃|左踵落とし/.test(m.name)) route = null; // 走行が必要
+        else if (/^(しゃがみ|立ち途中)/.test(m.name)) route = null; // しゃがみ状態が必要
+        else if (m.category === "special" && v.includes("空中") && !v.includes("地上")) route = null;
+        else route = "drop";
+      }
+      if (!route) continue;
+      if (route === "jump" && js == null) continue;
+      out.push({ move: m, route, startup: st });
+    }
+    return out;
+  }
+
+  const ROUTE_LABEL = { oos: "ガーキャン", jump: "ガーキャン空中", grab: "ガーキャンつかみ", drop: "シールド解除から" };
+  function routeCost(route, js, perfect) {
+    if (route === "oos") return 0;
+    if (route === "jump") return js;
+    if (route === "grab") return perfect ? 0 : GRAB_EXTRA;
+    return perfect ? 0 : SHIELD_DROP;
+  }
+
+  /** 猶予のラベル: "severe"（シビア）/ "easy"（余裕）/ null */
+  function marginTier(margin) {
+    if (margin < 0) return null;
+    if (margin <= THRESHOLDS.severeMax) return "severe";
+    if (margin >= THRESHOLDS.easyMin) return "easy";
+    return null;
+  }
+
+  /** きびしい判定では不可で、弱い判定や別の着地条件なら間に合うときの短い補足。確定側には付けない */
+  function weakSureNote(hitboxes, primary, bonus, need, cases) {
+    const names = [];
+    if (hitboxes) {
+      for (let i = 0; i < hitboxes.length; i++) {
+        const h = hitboxes[i];
+        if (h.adv > primary && h.adv + bonus - need >= 0) names.push(h.name);
+      }
+    }
+    const lands = [];
+    if (cases) {
+      for (let i = 0; i < cases.length; i++) {
+        const c = cases[i];
+        if (c.adv > primary && c.adv + bonus - need >= 0) lands.push(c.name);
+      }
+    }
+    const bits = [];
+    if (names.length) bits.push(names.join("・") + "なら確定");
+    if (lands.length) bits.push(lands.join("・") + "なら確定");
+    return bits.join("。");
+  }
+
+  /** attacker の move をガードした defender の反撃一覧 */
+  function evaluate(attacker, move, defender, o) {
+    o = o || {};
+    const adv = shieldAdvantage(move, { arsene: !!o.arsene, crit: !!o.crit, ink: !!o.ink });
+    if (!adv.ok) return { adv, list: [] };
+    const bonus = o.perfectShield ? PERFECT_SHIELD_BONUS : 0;
+    const list = punishOptions(defender, o.defenderMaterial).map((opt) => {
+      const cost = routeCost(opt.route, defender.jumpsquat, o.perfectShield);
+      const need = opt.startup + cost;
+      const margin = adv.primary + bonus - need;
+      const marginWorst = adv.worst + bonus - need;
+      const marginLoose = adv.loose == null ? null : adv.loose + bonus - need;
+      // 密着を前提に、フレームが間に合えば「確定」（リーチ・ガードで押される距離は考慮しない）
+      // 幅のある値は、きびしい端で確定・色・猶予ラベルを決める。ゆるい端だけ間に合うときは補足だけ足す
+      const status = margin >= 0 ? "sure" : "impossible";
+      const looseStatus = marginLoose == null ? status : (marginLoose >= 0 ? "sure" : "impossible");
+      const spanNote = looseStatus !== status ? "溜め・状況しだい" : "";
+      const weakNote = status === "impossible" ? weakSureNote(adv.hitboxes, adv.primary, bonus, need, adv.landingCases) : "";
+      return { ...opt, cost, need, margin, marginWorst, marginLoose, status, tier: marginTier(margin), routeLabel: ROUTE_LABEL[opt.route], weakNote, spanNote };
+    });
+    // 猶予の大きい順（同じなら必要Fの小さい順）。「不可」は後ろ
+    list.sort((a, b) => (a.status === b.status ? 0 : a.status === "sure" ? -1 : 1) || b.margin - a.margin || a.need - b.need);
+    return { adv: { ...adv, primaryEff: adv.primary + bonus, worstEff: adv.worst + bonus, looseEff: adv.loose == null ? null : adv.loose + bonus }, list };
+  }
+
+  /** アイテムなしの1対1で与ダメージに掛かる倍率。ガード硬直の式には入らない（検証wiki「ガード硬直」） */
+  const ONE_ON_ONE = 1.2;
+
+  function scaleDamage(n, oneOnOne) {
+    if (!oneOnOne) return n;
+    return Math.round(n * ONE_ON_ONE * 1000) / 1000;
+  }
+  function fmtDamageNum(n) {
+    return String(Math.round(n * 100) / 100);
+  }
+
+  /** シートの行ラベルと基礎ダメージ。行メモからは名前を作らない。硬直は個数がダメージと一致するときだけ対応づける */
+  /** ダメージ表示用。印の行にダメージが無いときは、ありにしても通常の段のダメージを残す */
+  function applyMarkDamage(rows, re, on) {
+    const marked = [];
+    for (let i = 0; i < rows.length; i++) if (re.test(rows[i].label || "")) marked.push(rows[i]);
+    if (!marked.length) return rows;
+    const usable = on && marked.some((r) => Array.isArray(r.damage) && r.damage.some((d) => typeof d === "number" && !Number.isNaN(d)));
+    if (usable) return marked;
+    const rest = [];
+    for (let i = 0; i < rows.length; i++) if (!re.test(rows[i].label || "")) rest.push(rows[i]);
+    return rest.length ? rest : rows;
+  }
+  function hitboxParts(move, o) {
+    o = o || {};
+    let rows = (move && move.rows) || [];
+    rows = applyMarkDamage(rows, CRIT_RE, !!o.crit);
+    rows = applyMarkDamage(rows, INK_RE, !!o.ink);
+    const parts = [];
+    for (const row of rows) {
+      const damages = (row.damage || []).filter((d) => typeof d === "number" && !Number.isNaN(d));
+      if (!damages.length) continue;
+      const stuns = (row.stun || []).filter((s) => typeof s === "number" && !Number.isNaN(s));
+      const span = row.stunSpan && stuns.length >= 2 ? [minOf(stuns), maxOf(stuns)] : null;
+      parts.push({
+        label: String(row.label || "").trim(),
+        damages,
+        stuns: span ? null : (stuns.length === damages.length ? stuns.slice() : null),
+        stunSpan: span,
+      });
+    }
+    return parts;
+  }
+
+  /** 表示文。ラベルがある行は「14 / 11 (先端)」。名前の無い複数値は hit1 / hit2 */
+  function formatParts(parts, oneOnOne) {
+    parts = parts || [];
+    const unlabeled = parts.reduce((n, p) => n + (p.label ? 0 : p.damages.length), 0);
+    let hit = 0, max = null, min = null;
+    const items = parts.map((p) => {
+      const nums = p.damages.map((d) => scaleDamage(d, !!oneOnOne));
+      for (const n of nums) {
+        if (max == null || n > max) max = n;
+        if (min == null || n < min) min = n;
+      }
+      let body;
+      if (p.label) body = nums.map(fmtDamageNum).join(" / ") + " (" + p.label + ")";
+      else if (unlabeled <= 1) body = fmtDamageNum(nums[0]);
+      else body = nums.map((n) => "hit" + (++hit) + " " + fmtDamageNum(n)).join(" / ");
+      return { label: p.label, damages: nums, base: p.damages.slice(), stuns: p.stuns, stunSpan: p.stunSpan || null, text: body };
+    });
+    return { text: items.map((it) => it.text).join(" · "), items, max, min };
+  }
+  function formatHitboxes(move, oneOnOne, o) {
+    return formatParts(hitboxParts(move, o), oneOnOne);
+  }
+
+  /** 反撃技の表示ダメージ。比較は formatHitboxes の最大値、表示文は同じ関数の text。
+   *  1on1・会心・インクは o をそのまま渡す。判定ルールは足さない。 */
+  function punishDamage(move, o) {
+    const hits = formatHitboxes(move, !!(o && o.oneOnOne), o || {});
+    const max = hits && typeof hits.max === "number" && !Number.isNaN(hits.max) ? hits.max : null;
+    return { max: max, text: hits && hits.text ? hits.text : "" };
+  }
+
+  /** 確定のうち、表示ダメージの最大値が一番大きいもの。
+   *  同点は必要Fが小さい方（最速とダメージが同じなら最速側）。ダメージが無い確定は比べない。 */
+  function pickMaxPunish(items, o) {
+    let chosen = null;
+    let chosenDmg = null;
+    for (let j = 0; j < items.length; j++) {
+      const x = items[j];
+      if (x.status !== "sure") continue;
+      const d = punishDamage(x.move, o);
+      if (d.max == null) continue;
+      if (chosen == null || d.max > chosenDmg || (d.max === chosenDmg && x.need < chosen.need)) {
+        chosen = x;
+        chosenDmg = d.max;
+      }
+    }
+    return chosen;
+  }
+
+  /** 対キャラ早見。攻撃側の技ごとに、防御側の最速の確定反撃と、ダメージ最大の確定反撃を返す。
+   *  最速は evaluate() の並びの先頭（確定のうち猶予が最大＝必要Fが最小）。新しい閾値は作らない。
+   *  最大は、その確定のうち punishDamage の最大値が一番大きいもの。最速と同じ技なら same。
+   *  有利が数値にならない技（計算対象外）は skipped で、adv は付けない。確定が無い技は none。
+   *  sure と none はガード有利（攻撃側の不利）の大きい順。同点は moves の順のまま。 */
+  function matchupGlance(attacker, defender, moves, o) {
+    const sure = [];
+    const none = [];
+    const skipped = [];
+    const list = moves || [];
+    const opts = o || {};
+    for (let i = 0; i < list.length; i++) {
+      const move = list[i];
+      const r = evaluate(attacker, move, defender, opts);
+      const adv = r.adv;
+      if (!adv || !adv.ok || typeof adv.primaryEff !== "number" || Number.isNaN(adv.primaryEff)) {
+        skipped.push({ move: move, reason: (adv && adv.reason) || "" });
+        continue;
+      }
+      let best = null;
+      const items = r.list || [];
+      for (let j = 0; j < items.length; j++) {
+        if (items[j].status === "sure") { best = items[j]; break; }
+      }
+      const max = best ? pickMaxPunish(items, opts) : null;
+      const bestD = best ? punishDamage(best.move, opts) : null;
+      const maxD = max ? punishDamage(max.move, opts) : null;
+      const row = {
+        move: move,
+        adv: adv.primaryEff,
+        best: best,
+        bestDamage: bestD ? bestD.max : null,
+        bestText: bestD ? bestD.text : "",
+        max: max,
+        maxDamage: maxD ? maxD.max : null,
+        maxText: maxD ? maxD.text : "",
+        same: !!(best && max && best.move === max.move && best.route === max.route),
+      };
+      if (best) sure.push(row);
+      else none.push(row);
+    }
+    const byAdv = (a, b) => b.adv - a.adv;
+    sure.sort(byAdv);
+    none.sort(byAdv);
+    return { sure: sure, none: none, skipped: skipped };
+  }
+
+  /** 技ボタンと、開いたあとの大きい数字に出すガード有利。
+   *  きびしい側が harsh。幅が1つだけのとき loose がもう一端。ジャストは +3。
+   *  計算できない技は ok:false（画面は「—」。数値は作らない） */
+  function shownAdvantage(move, o) {
+    o = o || {};
+    const adv = shieldAdvantage(move, { arsene: !!o.arsene, crit: !!o.crit, ink: !!o.ink });
+    if (!adv.ok) return { ok: false, harsh: null, loose: null };
+    const bonus = o.perfectShield ? PERFECT_SHIELD_BONUS : 0;
+    const harsh = adv.primary + bonus;
+    const loose = adv.loose == null ? null : adv.loose + bonus;
+    return { ok: true, harsh: harsh, loose: loose == null || loose === harsh ? null : loose };
+  }
+
+  function fastestNeed(cands) {
+    let best = null;
+    for (let i = 0; i < cands.length; i++) {
+      const c = cands[i];
+      if (!best || c.need < best.need || (c.need === best.need && c.startup < best.startup) ||
+          (c.need === best.need && c.startup === best.startup && c.move.name < best.move.name)) best = c;
+    }
+    return best;
+  }
+
+  /** 返しの目安の短い名前。同速の上Bが複数なら「上B」だけ（どれが速いかは作らない） */
+  function kitLabel(move, key, tied) {
+    if (key === "upb") {
+      const v = String(move.variant || "");
+      if (!tied && v && !/^(地上|空中|地上・空中|通常|地上\s*\(空中\))$/.test(v)) return "上B・" + v;
+      return "上B";
+    }
+    if (key === "usmash") return "上スマ";
+    if (key === "grab") return "つかみ";
+    const name = String(move.name || "").replace(/［(ボタン|コマンド)］$/, "");
+    const aerial = name.match(/^空[前N後上下]/);
+    if (key === "aerial" && aerial) return aerial[0];
+    if (key === "drop" && name.startsWith("弱")) return name.split(/[（(]/)[0];
+    return name;
+  }
+
+  /** 技を開いている1行用。返しの目安と同じラベルから、種類のうしろの技名を外す。
+   *  「・」と括弧から先を落とす（上B・バギマ → 上B、横B（ライデイン） → 横B、横B1 (名前) → 横B1）。
+   *  上スマ・空N・つかみ・弱1 のように、すでに種類だけのものはそのまま。必要Fは変えない。 */
+  function kitStayLabel(label) {
+    const s = String(label == null ? "" : label);
+    const cut = s.search(/[・（(]/);
+    return (cut >= 0 ? s.slice(0, cut) : s).trim();
+  }
+
+  /** ガード側の返しの目安。経路ごとに必要Fが最小の技。
+   *  need は「ガード有利がこの数以上なら密着で間に合う」。
+   *  発生が読めない技は punishOptions に入らないので、ここにも出さない。 */
+  function oosKit(defender, o) {
+    o = o || {};
+    if (!defender) return [];
+    const perfect = !!o.perfectShield;
+    const js = defender.jumpsquat;
+    const options = punishOptions(defender, o.defenderMaterial);
+    const buckets = [
+      ["upb", (opt) => opt.route === "oos" && opt.move.group === "上B"],
+      ["usmash", (opt) => opt.route === "oos" && String(opt.move.name || "").startsWith("上スマッシュ")],
+      ["aerial", (opt) => opt.route === "jump"],
+      ["grab", (opt) => opt.route === "grab"],
+      ["drop", (opt) => opt.route === "drop"],
+    ];
+    const out = [];
+    for (let i = 0; i < buckets.length; i++) {
+      const key = buckets[i][0];
+      const pred = buckets[i][1];
+      const cands = [];
+      for (let j = 0; j < options.length; j++) {
+        const opt = options[j];
+        if (!pred(opt)) continue;
+        const cost = routeCost(opt.route, js, perfect);
+        cands.push({ move: opt.move, route: opt.route, startup: opt.startup, cost: cost, need: opt.startup + cost });
+      }
+      if (!cands.length) continue;
+      const best = fastestNeed(cands);
+      // 同じ技の地上版・空中版の重複は、別の速さに数えない
+      const kinds = {};
+      for (let j = 0; j < cands.length; j++) {
+        if (cands[j].need !== best.need) continue;
+        kinds[cands[j].move.name + "\0" + (cands[j].move.variant || "")] = true;
+      }
+      const tied = Object.keys(kinds).length > 1;
+      out.push({
+        key: key, move: best.move, route: best.route, startup: best.startup, cost: best.cost, need: best.need, tied: tied,
+        label: kitLabel(best.move, key, tied),
+      });
+    }
+    return out;
+  }
+
+  const api = {
+    THRESHOLDS, marginTier, shieldAdvantage, listFrames, punishOptions, evaluate, weakSureNote, startupOf, routeCost, isStarter,
+    ROUTE_LABEL, SHIELD_DROP, GRAB_EXTRA, PERFECT_SHIELD_BONUS, matchupGlance, shownAdvantage, oosKit, kitStayLabel,
+    ONE_ON_ONE, scaleDamage, hitboxParts, formatParts, formatHitboxes,
+  };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.PunishCalc = api;
+})(typeof window !== "undefined" ? window : globalThis);
+</script><script>/* キャラ検索用の正規化と読み。表示名は変えない */
+(function (root) {
+  "use strict";
+const toKata = (s) => s.replace(/[\u3041-\u3096]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60));
+const norm = (s) => toKata(String(s).normalize("NFKC").toLowerCase()).replace(/[\s・&＆.．ー\-'’／/]/g, "");
+const charNo = (c) => (c.sheetTab.match(/^(\d+'?)/) || [])[1] || "";
+const ALIAS = { "Mii": "ミイ ミー mii", "ドンキーコング": "dk", "Mr.ゲーム&ウォッチ": "ゲムヲ ゲーム&ウォッチ", "Wii Fit トレーナー": "ウィーフィット wiifit",
+  "キャプテン・ファルコン": "cf", "ピクミン&オリマー": "オリマー", "ロゼッタ&チコ": "ロゼチコ", "バンジョー&カズーイ": "バンカズ",
+  "ゼロスーツサムス": "ゼロサム", "パックンフラワー": "パックン", "トゥーンリンク": "トゥーン", "こどもリンク": "こどリン", "ガノンドロフ": "ガノン" };
+// 検索用の読み。表示名は変えない
+const READ = { "マリオ": "まりお mario", "ドンキーコング": "どんきーこんぐ donkeykong", "リンク": "りんく link", "サムス": "さむす samus", "ダークサムス": "だーくさむす darksamus",
+  "ヨッシー": "よっしー yoshi", "カービィ": "かーびぃ kirby", "フォックス": "ふぉっくす fox", "ピカチュウ": "ぴかちゅう pikachu", "ルイージ": "るいーじ luigi", "ネス": "ねす ness",
+  "キャプテン・ファルコン": "きゃぷてんふぁるこん captainfalcon falcon", "プリン": "ぷりん jigglypuff purin", "ピーチ": "ぴーち peach", "デイジー": "でいじー daisy", "クッパ": "くっぱ bowser koopa",
+  "アイスクライマー": "あいすくらいまー icies iceclimber", "シーク": "しーく sheik", "ゼルダ": "ぜるだ zelda", "ドクターマリオ": "どくたーまりお drmario doc", "ピチュー": "ぴちゅー pichu",
+  "ファルコ": "ふぁるこ falco", "マルス": "まるす marth", "ルキナ": "るきな lucina", "こどもリンク": "こどもりんく younglink", "ガノンドロフ": "がのんどろふ ganondorf",
+  "ミュウツー": "みゅうつー mewtwo", "ロイ": "ろい roy", "クロム": "くろむ chrom", "Mr.ゲーム&ウォッチ": "みすたーげーむ gamewatch gnw", "メタナイト": "めたないと metaknight",
+  "ピット": "ぴっと pit", "ブラックピット": "ぶらっくぴっと darkpit", "ゼロスーツサムス": "ぜろすーつさむす zerosuit zss", "ワリオ": "わりお wario", "スネーク": "すねーく snake",
+  "アイク": "あいく ike", "ゼニガメ": "ぜにがめ squirtle", "フシギソウ": "ふしぎそう ivysaur", "リザードン": "りざーどん charizard", "ディディーコング": "でぃでぃーこんぐ diddykong diddy",
+  "リュカ": "りゅか lucas", "ソニック": "そにっく sonic", "デデデ": "ででで dedede", "ピクミン&オリマー": "ぴくみんおりまー olimar pikmin", "ルカリオ": "るかリオ lucario",
+  "ロボット": "ろぼっと rob roboto", "トゥーンリンク": "とぅーんりんく toonlink", "ウルフ": "うるふ wolf", "むらびと": "むらびと villager", "ロックマン": "ろっくまん megaman rockman",
+  "Wii Fit トレーナー": "うぃーふぃっと wiifittrainer", "ロゼッタ&チコ": "ろぜったちこ rosalina", "リトル・マック": "りとるまっく littlemac", "ゲッコウガ": "げっこうが greninja",
+  "格闘Mii": "かくとうみい brawler", "剣術Mii": "けんじゅつみい swordfighter", "射撃Mii": "しゃげきみい gunner", "パルテナ": "ぱるてな palutena", "パックマン": "ぱっくまん pacman",
+  "ルフレ": "るふれ robin", "シュルク": "しゅるく shulk", "クッパ Jr.": "くっぱじゅにあ bowserjr", "ダックハント": "だっくはんと duckhunt", "リュウ": "りゅう ryu", "ケン": "けん ken",
+  "クラウド": "くらうど cloud", "カムイ": "かむい corrin", "ベヨネッタ": "べよねった bayonetta bayo", "インクリング": "いんくりんぐ inkling", "リドリー": "りどりー ridley",
+  "シモン": "しもん simon", "リヒター": "りひたー richter", "キングクルール": "きんぐくるーる kingkrool kkr", "しずえ": "しずえ isabelle", "ガオガエン": "がおがえん incineroar",
+  "パックンフラワー": "ぱっくんふらわー piranha plant", "ジョーカー": "じょーかー joker", "勇者": "ゆうしゃ hero", "バンジョー&カズーイ": "ばんじょーかずーい banjo", "テリー": "てりー terry",
+  "ベレト／ベレス": "べれとべれす byleth", "ミェンミェン": "みぇんみぇん minmin", "スティーブ／アレックス": "すてぃーぶあれっくす steve alex", "セフィロス": "せふぃろす sephiroth",
+  "ホムラ": "ほむら pyra homura", "ヒカリ": "ひかり mythra hikari", "カズヤ": "かずや kazuya", "ソラ": "そら sora" };
+const haystack = (c) => norm(c.name + " " + c.sheetTab + " " + (READ[c.name] || "") + " " + Object.keys(ALIAS).filter((k) => c.name.includes(k)).map((k) => ALIAS[k]).join(" "));
+// リザルトとティアの選択だけ、集合画像の代表に仲間の名前でも辿り着けるようにする
+const groupHaystack = (c) => {
+  const extra = c.name === "ゼニガメ" ? "ポケモントレーナー フシギソウ リザードン ふしぎそう りざーどん ivysaur charizard pokemontrainer 34 35"
+    : c.name === "ホムラ" ? "ホムラ／ヒカリ ヒカリ ひかり mythra 80"
+    : "";
+  return haystack(c) + norm(extra);
+};
+const faceName = (name) => name === "ゼニガメ" ? "ポケモントレーナー" : name === "ホムラ" ? "ホムラ／ヒカリ" : name;
+
+// 技名検索用。表示名は変えない。フレームの数値は足さない。
+// ひらがな/カタカナ・全角/半角・大文字/小文字は norm で同一視する。
+// 通常技の短い呼び方だけ読みを足す（よこすま → 横スマッシュ）。シートに無い漢字の読みは作らない。
+const MOVE_READ = [
+  ["横スマッシュ", "よこすまっしゅよこすま"],
+  ["上スマッシュ", "うえすまっしゅうえすま"],
+  ["下スマッシュ", "したすまっしゅしたすま"],
+  ["横強", "よこきょう"],
+  ["上強", "うえきょう"],
+  ["下強", "したきょう"],
+  ["ダッシュ攻撃", "だっしゅこうげき"],
+  ["空前", "くうぜん"],
+  ["空後", "くうご"],
+  ["空上", "くうじょう"],
+  ["空下", "くうか"],
+  ["空N", "くうえぬ"],
+  ["弱", "じゃく"],
+];
+function moveSearchText(label) {
+  const raw = String(label == null ? "" : label);
+  let extra = "";
+  for (let i = 0; i < MOVE_READ.length; i++) {
+    if (raw.includes(MOVE_READ[i][0])) extra += MOVE_READ[i][1];
+  }
+  return norm(raw + extra);
+}
+/** 空欄・空白だけは全件。それ以外は正規化後の文字を含む技だけ。元の配列は変えない */
+function filterMovesByName(moves, query, labelOf) {
+  const list = Array.isArray(moves) ? moves : [];
+  const q = norm(query == null ? "" : query);
+  if (!q) return list.slice();
+  const get = typeof labelOf === "function" ? labelOf : (m) => (m && m.name != null ? m.name : "");
+  return list.filter((m) => moveSearchText(get(m)).includes(q));
+}
+
+  const api = { norm, charNo, haystack, groupHaystack, faceName, moveSearchText, filterMovesByName };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.Names = api;
+})(typeof window !== "undefined" ? window : globalThis);
+</script><script>/* Miiファイターの必殺番号。シートの group（NB1 / 横B2 / 上B3 / 下B1）が
+ * 1〜3 で確定できるときだけ番号を付ける。技名と group が食い違うときは付けない。
+ * 番号が無い技は絞り込みでも残す（その他）。
+ */
+(function (root) {
+  "use strict";
+  const SLOT_RE = /^(NB|横B|上B|下B)([1-3])(?!\d)/;
+  const DIR_CODE = { NB: "n", "横B": "s", "上B": "u", "下B": "d" };
+  const DIRS = [["n", "通常"], ["s", "横"], ["u", "上"], ["d", "下"]];
+  const MII_NAMES = ["格闘Mii", "剣術Mii", "射撃Mii"];
+  const SLOTS = [];
+  for (let d = 0; d < DIRS.length; d++) {
+    for (let n = 1; n <= 3; n++) {
+      const code = DIRS[d][0];
+      SLOTS.push({ id: code + n, dir: code, num: n, dirLabel: DIRS[d][1], label: DIRS[d][1] + n });
+    }
+  }
+  const SLOT_IDS = SLOTS.map((s) => s.id);
+
+  function parseSlot(text) {
+    const m = SLOT_RE.exec(String(text == null ? "" : text).trim());
+    return m ? DIR_CODE[m[1]] + m[2] : null;
+  }
+  /** 必殺番号。確実なときだけ "n1" / "s2" / "u3" / "d1"。それ以外は null */
+  function miiSlot(move) {
+    if (!move || typeof move !== "object") return null;
+    const groupText = move.group != null ? move.group : move.slotGroup;
+    const hasGroup = groupText != null && String(groupText) !== "";
+    const fromGroup = parseSlot(groupText);
+    const fromName = parseSlot(move.name);
+    if (fromGroup && fromName && fromGroup !== fromName) return null;
+    if (fromGroup) return fromGroup;
+    if (!hasGroup) return fromName;
+    return null;
+  }
+  function isMiiName(name) {
+    return MII_NAMES.indexOf(name) >= 0;
+  }
+  function slotLabel(id) {
+    for (let i = 0; i < SLOTS.length; i++) if (SLOTS[i].id === id) return SLOTS[i].label;
+    return "";
+  }
+  /** 同じチップをもう一度押すと解除。未知の id は今の選択を変えない */
+  function toggleSlot(current, id) {
+    const cur = SLOT_IDS.indexOf(current) >= 0 ? current : "";
+    if (SLOT_IDS.indexOf(id) < 0) return cur;
+    return cur === id ? "" : id;
+  }
+  /** 番号が無い技は残す。slot が空や未知なら絞らない */
+  function filterBySlot(moves, slot) {
+    const list = moves || [];
+    if (!slot || SLOT_IDS.indexOf(slot) < 0) return list.slice();
+    return list.filter((m) => {
+      const s = miiSlot(m);
+      return s == null || s === slot;
+    });
+  }
+
+  const api = { SLOTS, SLOT_IDS, MII_NAMES, miiSlot, isMiiName, slotLabel, toggleSlot, filterBySlot };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.MiiSlots = api;
+})(typeof window !== "undefined" ? window : globalThis);
+</script><script>/* キャラごとの技名・ダメージ一覧。ブラウザ / Node 共通。
+ * 技名は data.json に入っている文字列だけを使う。シートに無い名前は作らない。
+ * ダメージの文は calc.formatHitboxes（既存ページと同じ。多段は各段のまま。合計は足さない）。
+ */
+(function (root) {
+  "use strict";
+  const SLOT_RE = /^(NB|横B|上B|下B|前B|後B)\d?/;
+  const STRUCT_BIT = /^(弱|中|強|通常|地上|空中|着地|ボタン|コマンド|横強|スマッシュ|ホールド)$/;
+
+  function stripMarkers(s) {
+    return String(s || "").replace(/［(?:ボタン|コマンド)］/g, "").trim();
+  }
+  function parensOf(s) {
+    const out = [];
+    const re = /[（(]([^（）()]*)[）)]/g;
+    let m;
+    const text = String(s || "");
+    while ((m = re.exec(text))) {
+      const p = m[1].replace(/\s+/g, " ").trim();
+      if (p) out.push(p);
+    }
+    return out;
+  }
+  function bitsOf(s) {
+    return String(s || "").split(/[,、]/).map((x) => x.replace(/\s+/g, " ").trim()).filter(Boolean);
+  }
+  function normPlaceKey(v) {
+    return String(v || "").trim().replace(/[（(]/g, "(").replace(/[）)]/g, ")").replace(/\s+/g, "");
+  }
+  function isPlaceOnly(v) {
+    const s = normPlaceKey(v);
+    return s === "地上" || s === "空中" || s === "地上・空中" || s === "通常" || s === "地上(空中)";
+  }
+  function isGroundOnly(v) { return normPlaceKey(v) === "地上"; }
+  function isAirOnly(v) { return normPlaceKey(v) === "空中"; }
+  function isStructuralBit(b) {
+    const t = String(b || "").replace(/\s/g, "");
+    if (!t) return true;
+    if (STRUCT_BIT.test(t)) return true;
+    if (/入力$/.test(t) && t.length <= 8) return true;
+    return false;
+  }
+  function isStructuralText(s) {
+    const bits = bitsOf(s);
+    return bits.length > 0 && bits.every(isStructuralBit);
+  }
+  /** 弱・横スマ・NB など、種類の言葉だけでできているラベル。技名ではない */
+  function isTypeOnlyLabel(s) {
+    let t = stripMarkers(s).replace(/[（(][^（）()]*[）)]/g, "");
+    t = t.replace(/\s/g, "");
+    if (!t) return false;
+    const stripped = t.replace(/弱攻撃|ダッシュ攻撃|横スマッシュ|上スマッシュ|下スマッシュ|立ち途中|強攻撃|しゃがみ|横スマ|上スマ|下スマ|横強|上強|下強|百裂|つかみ|空[前N後上下]\d*|前上|前下|後上|後下|前B|後B|横B|上B|下B|NB|ホールド|ボタン|コマンド|スマッシュ|通常|地上|空中|着地|弱|中|強|前|後|上|下|\d+|[・,、／/]/g, "");
+    return stripped.length === 0;
+  }
+  function displayKind(type) {
+    let s = stripMarkers(type).replace(/[（(][^（）()]*[）)]/g, " ");
+    s = s.replace(/スマッシュ/g, "スマ");
+    s = s.replace(/強攻撃/g, "強");
+    s = s.replace(/\s*[,、]\s*/g, "・");
+    s = s.replace(/\s+/g, " ").trim();
+    s = s.replace(/・+/g, "・").replace(/^・|・$/g, "");
+    return s;
+  }
+  /** 反撃チェックの種類チップと同じ順。つかみはそのうしろ */
+  function kindRank(m) {
+    if (!m) return 0;
+    if (m.category === "grab") return 5;
+    const name = m.name || "";
+    if (m.category === "ground" && !/スマッシュ/.test(name) && m.input !== "command") return 0;
+    if (m.category === "ground" && /スマッシュ/.test(name)) return 1;
+    if (m.category === "aerial") return 2;
+    if (m.category === "special" && m.input !== "command") return 3;
+    if (m.category === "command" || m.input === "command") return 4;
+    return 0;
+  }
+
+  function addNote(notes, s, name, kind) {
+    const t = String(s || "").replace(/\s+/g, " ").trim();
+    if (!t || notes.indexOf(t) >= 0) return;
+    if (t === name || t === kind) return;
+    notes.push(t);
+  }
+  function addStructuralNotes(notes, text, name, kind) {
+    if (!text) return;
+    if (isPlaceOnly(text) && !isGroundOnly(text) && !isAirOnly(text)) return;
+    const bits = isStructuralText(text) || isGroundOnly(text) || isAirOnly(text) ? bitsOf(text) : [];
+    for (let i = 0; i < bits.length; i++) addNote(notes, bits[i], name, kind);
+  }
+
+  /** 種類（横スマ、NB）と、シートにある技名。技名が無ければ name は空 */
+  function describeMove(m) {
+    m = m || {};
+    const cat = m.category || "";
+    const raw = stripMarkers(m.name);
+    const group = String(m.group || "");
+    const variant = String(m.variant || "").trim();
+    const title = String(m.title || "").trim();
+    const rank = kindRank(m);
+    const notes = [];
+    let kind = "";
+    let name = "";
+
+    if (cat === "grab" || raw === "つかみ") {
+      kind = "つかみ";
+    } else if (cat === "special") {
+      const slot = (group.match(SLOT_RE) || raw.match(SLOT_RE) || [""])[0];
+      kind = slot || "必殺";
+      const fromGroup = parensOf(group).filter((p) => !isStructuralText(p) && !isPlaceOnly(p) && !isTypeOnlyLabel(p));
+      const fromName = parensOf(raw).filter((p) => !isStructuralText(p) && !isPlaceOnly(p) && !isTypeOnlyLabel(p));
+      if (variant && !isPlaceOnly(variant) && !isStructuralText(variant) && !isTypeOnlyLabel(variant)) name = variant;
+      else if (fromGroup.length) name = fromGroup.join(" / ");
+      else if (fromName.length) name = fromName.join(" / ");
+      else if (title) name = title;
+      else {
+        const outside = stripMarkers(group || raw).replace(/[（(][^（）()]*[）)]/g, "").trim();
+        const rest = slot && outside.indexOf(slot) === 0 ? outside.slice(slot.length).trim() : outside;
+        if (rest && !isTypeOnlyLabel(rest) && !isPlaceOnly(rest)) name = rest;
+      }
+      parensOf(group).concat(parensOf(raw)).forEach((p) => addStructuralNotes(notes, p, name, kind));
+      if (isGroundOnly(variant) || isAirOnly(variant)) addNote(notes, isGroundOnly(variant) ? "地上" : "空中", name, kind);
+      else if (variant && isStructuralText(variant)) bitsOf(variant).forEach((b) => addNote(notes, b, name, kind));
+    } else {
+      const outside = raw.replace(/[（(][^（）()]*[）)]/g, " ").replace(/\s+/g, " ").trim();
+      const proper = parensOf(raw).filter((p) => !isStructuralText(p) && !isPlaceOnly(p) && !isTypeOnlyLabel(p));
+      if (!outside) {
+        kind = cat === "aerial" ? "空中" : "地上";
+        name = proper.join(" / ");
+      } else if (isTypeOnlyLabel(outside)) {
+        kind = displayKind(outside);
+        name = proper.join(" / ");
+      } else {
+        kind = cat === "command" || m.input === "command" ? "コマンド" : cat === "aerial" ? "空中" : "地上";
+        name = proper.length ? proper.join(" / ") : outside;
+      }
+      parensOf(raw).forEach((p) => {
+        if (proper.indexOf(p) >= 0) return;
+        addStructuralNotes(notes, p, name, kind);
+      });
+    }
+
+    if (m.input === "button") addNote(notes, "ボタン", name, kind);
+    else if (m.input === "command") addNote(notes, "コマンド", name, kind);
+    if (m.strength) addNote(notes, m.strength, name, kind);
+    if (m.material) addNote(notes, m.material, name, kind);
+    if (m.landingVariant) addNote(notes, m.landingVariant, name, kind);
+    else if (m.versionLabel) addNote(notes, m.versionLabel, name, kind);
+
+    return { kind: kind || "—", name: name.trim(), note: notes.join(" · "), rank: rank };
+  }
+
+  function formatSpan(lo, hi) {
+    if (lo == null || Number.isNaN(lo)) return "";
+    if (hi == null || hi === lo || Number.isNaN(hi)) return String(lo);
+    const a = Math.min(lo, hi);
+    const b = Math.max(lo, hi);
+    return a === b ? String(a) : a + "〜" + b;
+  }
+  function formatAdv(adv, advMin, advMax) {
+    if (adv == null || Number.isNaN(adv)) return "";
+    const sign = (n) => (n > 0 ? "+" : "") + n;
+    const lo = advMin == null ? adv : advMin;
+    const hi = advMax == null ? adv : advMax;
+    if (lo === hi) return sign(adv);
+    return sign(Math.min(lo, hi)) + "〜" + sign(Math.max(lo, hi));
+  }
+
+  /** 1キャラ分。並びは種類順、同じ種類の中はシートの順 */
+  function buildRows(char, calc, o) {
+    o = o || {};
+    const form = { arsene: !!o.arsene, crit: !!o.crit, ink: !!o.ink };
+    const list = ((char && char.moves) || []).map((m, i) => ({ m: m, i: i }));
+    list.sort((a, b) => kindRank(a.m) - kindRank(b.m) || a.i - b.i);
+    return list.map(({ m, i }) => {
+      const d = describeMove(m);
+      const frames = calc.listFrames(m, form);
+      const hits = calc.formatHitboxes(m, !!o.oneOnOne, form);
+      return {
+        index: i,
+        id: m.id,
+        kind: d.kind,
+        name: d.name,
+        note: d.note,
+        damage: hits && hits.text ? hits.text : "",
+        startup: frames.startup == null || Number.isNaN(frames.startup) ? "" : String(frames.startup),
+        total: formatSpan(frames.total, frames.totalMax),
+        adv: formatAdv(frames.adv, frames.advMin, frames.advMax),
+      };
+    });
+  }
+
+  /** どの技にもシート上の技名が無いキャラ。表示名の配列 */
+  function charactersMissingNames(chars) {
+    const out = [];
+    const list = chars || [];
+    for (let i = 0; i < list.length; i++) {
+      const moves = list[i].moves || [];
+      if (!moves.length || moves.every((m) => !describeMove(m).name)) out.push(list[i].name);
+    }
+    return out;
+  }
+
+  function parseQuery(hash) {
+    const q = new URLSearchParams(String(hash || "").replace(/^#/, ""));
+    const cRaw = q.get("c");
+    const c = cRaw != null && /^\d+$/.test(cRaw) ? +cRaw : 0;
+    const ooRaw = q.get("oo");
+    const oo = ooRaw === "1" ? true : ooRaw === "0" ? false : null;
+    const slotRaw = q.get("slot") || "";
+    const slot = /^[nsud][1-3]$/.test(slotRaw) ? slotRaw : "";
+    return {
+      c: c,
+      oo: oo,
+      arsene: q.get("ars") === "1",
+      crit: q.get("crit") === "1",
+      ink: q.get("ink") === "1",
+      slot: slot,
+    };
+  }
+  function serialize(s) {
+    s = s || {};
+    const p = new URLSearchParams();
+    if (s.c) p.set("c", String(s.c));
+    if (s.oo === true) p.set("oo", "1");
+    else if (s.oo === false) p.set("oo", "0");
+    if (s.arsene) p.set("ars", "1");
+    if (s.crit) p.set("crit", "1");
+    if (s.ink) p.set("ink", "1");
+    if (s.slot && /^[nsud][1-3]$/.test(s.slot)) p.set("slot", s.slot);
+    return p.toString();
+  }
+
+  const api = {
+    describeMove, kindRank, buildRows, charactersMissingNames, parseQuery, serialize,
+    isTypeOnlyLabel, displayKind,
+  };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.MoveList = api;
+})(typeof window !== "undefined" ? window : globalThis);
+</script><script>/* 技とダメージの画面。行の中身は MoveList、数値は PunishCalc */
+(function () {
+  "use strict";
+  const L = window.MoveList;
+  const C = window.PunishCalc;
+  const N = window.Names;
+  const Mii = window.MiiSlots;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const BLANK = "—";
+  const OO_KEY = "punish.oo";
+  const RECENT_KEY = "punish.recent";
+  const parsed = L.parseQuery(location.hash);
+  const state = parsed;
+  state.oo = parsed.oo == null ? storedOo() : parsed.oo;
+  let chars = [], pushNext = false;
+
+  function storedOo() {
+    try { return localStorage.getItem(OO_KEY) === "1"; } catch (e) { return false; }
+  }
+  function rememberOo(on) {
+    try { localStorage.setItem(OO_KEY, on ? "1" : "0"); } catch (e) {}
+  }
+  function recent() {
+    try { return JSON.parse(localStorage.getItem(RECENT_KEY) || "[]").filter((i) => chars[i]); }
+    catch (e) { return []; }
+  }
+  function rememberChar(i) {
+    try { localStorage.setItem(RECENT_KEY, JSON.stringify([i].concat(recent().filter((x) => x !== i)).slice(0, 8))); }
+    catch (e) {}
+  }
+  function faceSrc(i) { return "fighters/" + i + "/1.webp"; }
+  function blank(text) {
+    return text ? esc(text) : `<span class="blank">${BLANK}</span>`;
+  }
+  function current() {
+    if (!chars.length) return null;
+    if (state.c < 0 || state.c >= chars.length) state.c = 0;
+    return chars[state.c];
+  }
+  function rowsOf(ch) {
+    const form = {
+      oneOnOne: state.oo,
+      arsene: state.arsene && ch.name === "ジョーカー",
+      crit: state.crit && ch.name === "勇者",
+      ink: state.ink && ch.name === "インクリング",
+    };
+    let moves = ch.moves || [];
+    if (state.slot && Mii.isMiiName(ch.name)) moves = Mii.filterBySlot(moves, state.slot);
+    return L.buildRows({ moves: moves }, C, form);
+  }
+  function writeHash() {
+    const next = L.serialize(state);
+    const cur = L.serialize(L.parseQuery(location.hash));
+    if (cur === next) { pushNext = false; return; }
+    const url = next ? "#" + next : location.pathname + location.search;
+    if (pushNext) history.pushState(null, "", url);
+    else history.replaceState(null, "", url);
+    pushNext = false;
+  }
+  function renderSlots(ch) {
+    const el = $("slots");
+    const on = Mii.isMiiName(ch.name);
+    el.hidden = !on;
+    if (!on) { el.innerHTML = ""; return; }
+    el.innerHTML = `<span class="oolab">必殺番号</span>` + Mii.SLOTS.map((s) => `<button type="button" data-slot="${s.id}" aria-pressed="${state.slot === s.id}" aria-label="${esc(s.label)}">${esc(s.label)}</button>`).join("");
+  }
+  function render() {
+    const ch = current();
+    if (!ch) return;
+    if (ch.name !== "ジョーカー") state.arsene = false;
+    if (ch.name !== "勇者") state.crit = false;
+    if (ch.name !== "インクリング") state.ink = false;
+    if (!Mii.isMiiName(ch.name)) state.slot = "";
+    rememberOo(state.oo);
+    const rows = rowsOf(ch);
+    const named = rows.filter((r) => r.name).length;
+    const bits = [ch.name, rows.length + "技", "技名あり " + named];
+    bits.push(state.oo ? "1on1補正あり（ダメージ×1.2）" : "1on1補正なし（基礎ダメージ）");
+    if (ch.name === "ジョーカー") bits.push(state.arsene ? "アルセーヌ" : "アルセーヌなし");
+    if (ch.name === "勇者") bits.push(state.crit ? "会心の一撃" : "会心なし");
+    if (ch.name === "インクリング") bits.push(state.ink ? "インク切れ" : "インクあり");
+    if (state.slot) bits.push("必殺 " + Mii.slotLabel(state.slot));
+    const stale = ch.stale ? `<div class="banner">⚠ ${esc(ch.name)}: ${esc(ch.stale)}。数値はシート掲載時点のものです。</div>` : "";
+    $("meta").innerHTML = stale + esc(bits.join(" · "));
+    $("charBtn").innerHTML = `<img class="face" src="${faceSrc(state.c)}" alt="" width="40" height="40"><span class="nm">${esc(ch.name)}</span>${ch.stale ? `<span class="st" title="データが古い可能性">⚠</span>` : ""}<span class="dd">▾</span>`;
+    $("charBtn").setAttribute("aria-label", "キャラ " + ch.name);
+    $("ooOff").setAttribute("aria-pressed", state.oo ? "false" : "true");
+    $("ooOn").setAttribute("aria-pressed", state.oo ? "true" : "false");
+    $("ars").hidden = ch.name !== "ジョーカー";
+    $("crit").hidden = ch.name !== "勇者";
+    $("ink").hidden = ch.name !== "インクリング";
+    $("arsOff").setAttribute("aria-pressed", state.arsene ? "false" : "true");
+    $("arsOn").setAttribute("aria-pressed", state.arsene ? "true" : "false");
+    $("critOff").setAttribute("aria-pressed", state.crit ? "false" : "true");
+    $("critOn").setAttribute("aria-pressed", state.crit ? "true" : "false");
+    $("inkOff").setAttribute("aria-pressed", state.ink ? "false" : "true");
+    $("inkOn").setAttribute("aria-pressed", state.ink ? "true" : "false");
+    renderSlots(ch);
+    document.title = ch.name + "の技とダメージ — スマブラSP 確定反撃チェッカー";
+    if (!rows.length) {
+      $("body").innerHTML = `<tr><td class="empty" colspan="6">該当する技がありません。</td></tr>`;
+    } else {
+      $("body").innerHTML = rows.map((r) => {
+        const advCls = r.adv === "" ? "" : r.adv.startsWith("+") ? "pos" : r.adv.startsWith("-") ? "neg" : "zero";
+        const note = r.note ? `<span class="note">${esc(r.note)}</span>` : "";
+        return `<tr><th class="col-kind" scope="row"><span class="kind">${esc(r.kind)}</span>${note}</th>` +
+          `<td class="col-name">${blank(r.name)}</td>` +
+          `<td class="col-dmg">${blank(r.damage)}</td>` +
+          `<td class="col-num">${blank(r.startup)}</td>` +
+          `<td class="col-num">${blank(r.total)}</td>` +
+          `<td class="col-num ${advCls}">${blank(r.adv)}</td></tr>`;
+      }).join("");
+    }
+    writeHash();
+  }
+  function tile(i) {
+    const c = chars[i];
+    const on = i === state.c ? " on" : "";
+    return `<button type="button" class="ch${on}" data-i="${i}" aria-label="${esc(c.name)}"><img src="${faceSrc(i)}" alt="" width="64" height="64" loading="lazy"><span class="nm">${esc(c.name)}</span><span class="no">${esc(N.charNo(c))}${c.stale ? `<span class="st" title="データが古い可能性">⚠</span>` : ""}</span></button>`;
+  }
+  function renderPicker() {
+    const raw = $("pkQ").value.trim();
+    const qv = N.norm(raw);
+    const all = chars.map((c, i) => i);
+    const hit = qv ? all.filter((i) => N.haystack(chars[i]).includes(qv) || N.charNo(chars[i]).replace("'", "") === qv) : all;
+    let h = "";
+    if (!qv) {
+      const r = recent();
+      if (r.length) h += `<h3>最近使ったキャラ</h3><div class="recents">${r.map((i) => tile(i)).join("")}</div>`;
+      h += `<h3>全キャラ（${chars.length}）</h3>`;
+    }
+    h += hit.length ? `<div class="grid">${hit.map((i) => tile(i)).join("")}</div>` : `<p class="empty">「${esc(raw)}」に一致するキャラはいません。読み・英語名・ファイター番号でも探せます。</p>`;
+    h += `<p class="pkNote">⚠ はシートの最終更新が最後の調整より前です。</p>`;
+    $("pkBody").innerHTML = h;
+  }
+  function openPicker() {
+    $("pkQ").value = "";
+    $("picker").hidden = false;
+    document.body.classList.add("noscroll");
+    renderPicker();
+    setTimeout(() => $("pkQ").focus(), 30);
+  }
+  function closePicker() {
+    $("picker").hidden = true;
+    document.body.classList.remove("noscroll");
+  }
+  function bind() {
+    $("charBtn").onclick = openPicker;
+    $("pkClose").onclick = closePicker;
+    $("pkQ").oninput = renderPicker;
+    $("pkQ").onkeydown = (e) => {
+      if (e.key === "Enter") { const b = $("pkBody").querySelector(".ch"); if (b) b.click(); }
+    };
+    $("pkBody").onclick = (e) => {
+      const b = e.target.closest(".ch");
+      if (!b) return;
+      const i = +b.dataset.i;
+      state.c = i;
+      rememberChar(i);
+      pushNext = true;
+      closePicker();
+      $("scroll").scrollTop = 0;
+      render();
+    };
+    $("oo").onclick = (e) => {
+      const b = e.target.closest("[data-oo]");
+      if (!b) return;
+      const on = b.dataset.oo === "1";
+      if (state.oo === on) return;
+      state.oo = on;
+      rememberOo(on);
+      pushNext = true;
+      render();
+    };
+    $("ars").onclick = (e) => {
+      const b = e.target.closest("[data-ars]");
+      if (!b) return;
+      state.arsene = b.dataset.ars === "1";
+      pushNext = true;
+      render();
+    };
+    $("crit").onclick = (e) => {
+      const b = e.target.closest("[data-crit]");
+      if (!b) return;
+      state.crit = b.dataset.crit === "1";
+      pushNext = true;
+      render();
+    };
+    $("ink").onclick = (e) => {
+      const b = e.target.closest("[data-ink]");
+      if (!b) return;
+      state.ink = b.dataset.ink === "1";
+      pushNext = true;
+      render();
+    };
+    $("slots").onclick = (e) => {
+      const b = e.target.closest("[data-slot]");
+      if (!b) return;
+      state.slot = Mii.toggleSlot(state.slot, b.dataset.slot);
+      pushNext = true;
+      render();
+    };
+    window.addEventListener("hashchange", () => {
+      const n = L.parseQuery(location.hash);
+      const prevOo = state.oo;
+      Object.assign(state, n);
+      if (n.oo == null) state.oo = prevOo;
+      else rememberOo(state.oo);
+      render();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !$("picker").hidden) closePicker();
+    });
+  }
+  function boot(data) {
+    chars = data.chars || [];
+    bind();
+    render();
+  }
+  function load() {
+    const tries = ["data.json", "../data/data.json"];
+    (async () => {
+      if (window.__DATA__) return window.__DATA__;
+      for (const url of tries) {
+        try { const r = await fetch(url); if (r.ok) return await r.json(); } catch (e) {}
+      }
+      throw new Error("no data");
+    })().then(boot).catch(() => { $("meta").textContent = "フレームデータを読み込めませんでした。"; });
+  }
+  load();
+})();
+</script>
+</body>
+</html>

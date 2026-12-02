@@ -2,6 +2,7 @@
 """src/ と data/ から dist/ を作る。
 - dist/index.html: CSS・JS・データをすべて埋め込んだ単体HTML（スマホでファイルを開くだけで動く／そのまま静的公開できる）
 - dist/table.html: 全技表。データは dist/data.json を別リクエストで読む（index.html のサイズは増やさない）
+- dist/moves.html: キャラごとの技名とダメージ。データは dist/data.json を別リクエストで読む
 - dist/tier.html: ティア表。ファイター名だけを埋め込み、data.json は読まない
 - dist/result.html: リザルト。ファイター名だけを埋め込み、data.json は読まない
 - dist/fighters/: 公式サイトの切り抜き WebP（HTML には埋め込まない）
@@ -10,7 +11,7 @@ import hashlib, json, pathlib, re, shutil
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 def sitenav(current):
-    """4ページ共通。current のリンクだけ aria-current=page。画像は表示用WebP（200px）で、CSS上は半分以下なので2倍でも粗い拡大にならない。"""
+    """5ページ共通。current のリンクだけ aria-current=page。画像は表示用WebP（200px）で、CSS上は半分以下なので2倍でも粗い拡大にならない。"""
     check = (
         '<span class="thumb" aria-hidden="true">'
         '<img src="fighters/0/1.webp" alt="" width="64" height="64">'
@@ -22,6 +23,10 @@ def sitenav(current):
         '<img src="fighters/0/1.webp" alt="" width="64" height="64">'
         '<span class="sheet"><span>上強<b>5</b></span><span>横強<b>5</b></span><span>空前<b>16</b></span></span></span>'
     )
+    dmg = (
+        '<span class="thumb thumb-dmg" aria-hidden="true">'
+        '<span class="sheet"><span>NB<b>5</b></span><span>横B<b>7</b></span><span>上強<b>5.5</b></span></span></span>'
+    )
     tier = '<span class="thumb thumb-tier" aria-hidden="true"><i>S</i><i>A</i><i>B</i></span>'
     top8 = (
         '<span class="thumb thumb-top8" aria-hidden="true">'
@@ -32,15 +37,20 @@ def sitenav(current):
         '</span></span>'
     )
     pages = [
-        ("index", "index.html", "確定反撃チェック", "ガードしたあと、どの技で返せるか", check),
-        ("table", "table.html", "技表", "全キャラの技を、発生や有利で見くらべる", sheet),
-        ("tier", "tier.html", "ティアメーカー", "キャラを段に並べて、画像にする", tier),
-        ("result", "result.html", "リザルトメーカー", "大会の順位表とTop8の画像を作る", top8),
+        ("index", "index.html", "確定反撃チェック", "反撃", "ガードしたあと、どの技で返せるか", check),
+        ("table", "table.html", "技表", "技表", "全キャラの技を、発生や有利で見くらべる", sheet),
+        ("moves", "moves.html", "技ダメージ", "ダメージ", "キャラごとの技名と基礎ダメージ", dmg),
+        ("tier", "tier.html", "ティアメーカー", "ティア", "キャラを段に並べて、画像にする", tier),
+        ("result", "result.html", "リザルトメーカー", "リザルト", "大会の順位表とTop8の画像を作る", top8),
     ]
     items = []
-    for key, href, title, blurb, thumb in pages:
+    for key, href, title, short, blurb, thumb in pages:
         cur = ' aria-current="page"' if key == current else ""
-        items.append(f'<a class="entry" href="{href}"{cur}>{thumb}<span class="ename">{title}</span><small>{blurb}</small></a>')
+        items.append(
+            f'<a class="entry" href="{href}"{cur}>{thumb}'
+            f'<span class="ename"><span class="full">{title}</span><span class="short">{short}</span></span>'
+            f'<small>{blurb}</small></a>'
+        )
     return '<nav class="sitenav" aria-label="ページ">' + "".join(items) + "</nav>"
 
 src, data, dist = ROOT / "src", ROOT / "data", ROOT / "dist"
@@ -73,6 +83,13 @@ table = (src / "table.html").read_text(encoding="utf-8").replace("<!--NAV-->", s
 table = re.sub(r"<!--STYLE-->.*?<!--/STYLE-->", lambda m: f"<style>{table_css}</style>", table, flags=re.S)
 table = re.sub(r"<!--SCRIPTS-->.*?<!--/SCRIPTS-->", lambda m: f"<script>{calc}</script><script>{names}</script><script>{mii}</script><script>{table_js}</script><script>{table_page}</script>", table, flags=re.S)
 (dist / "table.html").write_text(table, encoding="utf-8")
+moves_css = nav_css + (src / "moves.css").read_text(encoding="utf-8")
+moves_js = (src / "moves.js").read_text(encoding="utf-8")
+moves_page = (src / "moves-page.js").read_text(encoding="utf-8")
+moves = (src / "moves.html").read_text(encoding="utf-8").replace("<!--NAV-->", sitenav("moves"))
+moves = re.sub(r"<!--STYLE-->.*?<!--/STYLE-->", lambda m: f"<style>{moves_css}</style>", moves, flags=re.S)
+moves = re.sub(r"<!--SCRIPTS-->.*?<!--/SCRIPTS-->", lambda m: f"<script>{calc}</script><script>{names}</script><script>{mii}</script><script>{moves_js}</script><script>{moves_page}</script>", moves, flags=re.S)
+(dist / "moves.html").write_text(moves, encoding="utf-8")
 tier_css = nav_css + (src / "tier.css").read_text(encoding="utf-8")
 tier_js = (src / "tier.js").read_text(encoding="utf-8")
 tier_page = (src / "tier-page.js").read_text(encoding="utf-8")
@@ -123,4 +140,4 @@ stamp = hashlib.sha256(html.encode()).hexdigest()[:10]
     'self.addEventListener("activate",e=>e.waitUntil((async()=>{const ks=await caches.keys();await Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)));await self.clients.claim();})()));\n'
     'self.addEventListener("fetch",e=>{if(e.request.method!=="GET")return;e.respondWith((async()=>{try{const res=await fetch(e.request);if(res.ok){const c=await caches.open(CACHE);c.put(e.request,res.clone());}return res;}catch(err){const hit=await caches.match(e.request);if(hit)return hit;throw err;}})());});\n',
     encoding="utf-8")
-print("dist/index.html", len(html.encode()) // 1024, "KB", "/ table.html", len(table.encode()) // 1024, "KB", "/ tier.html", len(tier.encode()) // 1024, "KB", "/ result.html", len(result.encode()) // 1024, "KB", "/ data.json", len(blob.encode()) // 1024, "KB")
+print("dist/index.html", len(html.encode()) // 1024, "KB", "/ table.html", len(table.encode()) // 1024, "KB", "/ moves.html", len(moves.encode()) // 1024, "KB", "/ tier.html", len(tier.encode()) // 1024, "KB", "/ result.html", len(result.encode()) // 1024, "KB", "/ data.json", len(blob.encode()) // 1024, "KB")

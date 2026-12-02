@@ -6,6 +6,7 @@
   "outputDirectory": "dist",
   "rewrites": [
     { "source": "/table", "destination": "/table.html" },
+    { "source": "/moves", "destination": "/moves.html" },
     { "source": "/tier", "destination": "/tier.html" },
     { "source": "/result", "destination": "/result.html" }
   ],
