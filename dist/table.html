@@ -115,6 +115,25 @@ a{color:var(--accent)}
 .c-name{left:36px}
 .head .c-rank,.head .c-name{z-index:4;background:var(--card)}
 @media (min-width:900px){.c-name{left:44px}}
+/* 390px では横に流れる列の下に、技名とガード有利を残す。デスクトップの列順と幅はそのまま */
+@media (max-width:899px){
+  :root{--cols:36px 168px 104px 76px 52px 80px 64px 76px 168px 80px 64px}
+  .gridline{grid-template-areas:"rank name adv kind startup active total land dmg stun sure"}
+  .c-rank{grid-area:rank}
+  .c-name{grid-area:name}
+  .c-adv{grid-area:adv;position:sticky;left:203px;z-index:1;background:var(--bg);box-shadow:1px 0 0 var(--line)}
+  .c-kind{grid-area:kind}
+  .c-startup{grid-area:startup}
+  .c-activeEnd{grid-area:active}
+  .c-total{grid-area:total}
+  .c-landing{grid-area:land}
+  .c-damage{grid-area:dmg}
+  .c-stun{grid-area:stun}
+  .c-sure{grid-area:sure}
+  .head .c-adv{z-index:4;background:var(--card)}
+  .row:nth-child(even) .c-adv{background:var(--card)}
+  .row:nth-child(odd) .c-adv{background:var(--bg)}
+}
 .row{color:inherit;text-decoration:none;border-bottom:1px solid var(--line);height:68px}
 .row span{display:flex;align-items:center;justify-content:flex-end;padding:0 6px;font-variant-numeric:tabular-nums}
 .row span.c-dmg{display:block;align-self:center;text-align:right;white-space:normal;font-size:12px;line-height:1.25;overflow:hidden}
@@ -762,6 +781,15 @@ body.noscroll{overflow:hidden}
     return name;
   }
 
+  /** 技を開いている1行用。返しの目安と同じラベルから、種類のうしろの技名を外す。
+   *  「・」と括弧から先を落とす（上B・バギマ → 上B、横B（ライデイン） → 横B、横B1 (名前) → 横B1）。
+   *  上スマ・空N・つかみ・弱1 のように、すでに種類だけのものはそのまま。必要Fは変えない。 */
+  function kitStayLabel(label) {
+    const s = String(label == null ? "" : label);
+    const cut = s.search(/[・（(]/);
+    return (cut >= 0 ? s.slice(0, cut) : s).trim();
+  }
+
   /** ガード側の返しの目安。経路ごとに必要Fが最小の技。
    *  need は「ガード有利がこの数以上なら密着で間に合う」。
    *  発生が読めない技は punishOptions に入らないので、ここにも出さない。 */
@@ -808,7 +836,7 @@ body.noscroll{overflow:hidden}
 
   const api = {
     THRESHOLDS, marginTier, shieldAdvantage, listFrames, punishOptions, evaluate, weakSureNote, startupOf, routeCost, isStarter,
-    ROUTE_LABEL, SHIELD_DROP, GRAB_EXTRA, PERFECT_SHIELD_BONUS, matchupGlance, shownAdvantage, oosKit,
+    ROUTE_LABEL, SHIELD_DROP, GRAB_EXTRA, PERFECT_SHIELD_BONUS, matchupGlance, shownAdvantage, oosKit, kitStayLabel,
     ONE_ON_ONE, scaleDamage, hitboxParts, formatParts, formatHitboxes,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
@@ -1326,7 +1354,8 @@ function filterMovesByName(moves, query, labelOf) {
     $("head").innerHTML = `<span class="c-rank"></span>` + COLS.map(([key, label, side]) => {
       const on = state.sort === key;
       const aria = on ? (state.dir === "asc" ? "ascending" : "descending") : "none";
-      return `<button type="button" class="${side}" data-sort="${key}" aria-sort="${aria}">${esc(label)}</button>`;
+      const col = key === "char" ? "name" : key;
+      return `<button type="button" class="${side} c-${col}" data-sort="${key}" aria-sort="${aria}">${esc(label)}</button>`;
     }).join("");
     $("vs").value = state.vs == null ? "" : String(state.vs);
   }
@@ -1352,12 +1381,12 @@ function filterMovesByName(moves, query, labelOf) {
       h += `<a class="gridline row" style="height:${ROW}px" href="${esc(href)}"><span class="c-rank">${i + 1}</span><span class="c-name"><b>${esc(r.char)}</b><span>${esc(r.name)}</span>${r.sub ? `<small>${esc(r.sub)}</small>` : ""}</span><span class="c-kind">${esc(T.KIND_LABEL[r.kind])}</span>`;
       for (const key of ["startup", "activeEnd", "total", "landing"]) {
         const text = key === "landing" ? T.formatLanding(r) : key === "total" ? T.formatTotal(r) : fmt(key, r[key]);
-        h += `<span>${esc(text)}</span>`;
+        h += `<span class="c-${key}">${esc(text)}</span>`;
       }
       const dmg = damageText(r);
-      h += `<span class="c-dmg" title="${esc(dmg)}">${esc(dmg)}</span>`;
-      h += `<span>${esc(T.formatStun(r))}</span>`;
-      h += `<span class="c-adv ${advCls}">${esc(T.formatAdvRange(r))}</span><span>${fmt("sure", r.sure)}</span></a>`;
+      h += `<span class="c-damage c-dmg" title="${esc(dmg)}">${esc(dmg)}</span>`;
+      h += `<span class="c-stun">${esc(T.formatStun(r))}</span>`;
+      h += `<span class="c-adv ${advCls}">${esc(T.formatAdvRange(r))}</span><span class="c-sure">${fmt("sure", r.sure)}</span></a>`;
     }
     $("win").innerHTML = h;
     $("win").style.transform = "translateY(" + (headH + s * ROW) + "px)";

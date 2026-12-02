@@ -102,10 +102,10 @@ body.has-move footer{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
 #kitStay:empty{display:none}
 #kitStay{margin-top:6px}
 #kitStay .kitline{margin:0}
-.kitline{display:flex;align-items:center;gap:6px;width:100%;max-width:100%;min-width:0;box-sizing:border-box;margin:0 0 8px;padding:3px 6px;overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:12px;line-height:1.2;color:var(--sub);-webkit-overflow-scrolling:touch}
+.kitline{display:flex;align-items:center;gap:4px;width:100%;max-width:100%;min-width:0;box-sizing:border-box;margin:0 0 8px;padding:3px 4px;overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:12px;line-height:1.2;color:var(--sub);-webkit-overflow-scrolling:touch}
 .kitline .who{flex:none;font-size:11px;font-weight:750;white-space:nowrap}
-.kitline .bits{display:flex;flex:none;gap:4px;white-space:nowrap}
-.kitline .ki{display:inline-flex;align-items:baseline;gap:2px;padding:1px 5px;border-radius:999px;background:color-mix(in srgb,var(--line) 70%,var(--card));white-space:nowrap}
+.kitline .bits{display:flex;flex:none;gap:2px;white-space:nowrap}
+.kitline .ki{display:inline-flex;align-items:baseline;gap:2px;padding:1px 3px;border-radius:999px;background:color-mix(in srgb,var(--line) 70%,var(--card));white-space:nowrap}
 .kitline .kn{font-weight:750}
 .kitline .sep{font-weight:400;opacity:.7}
 .kitline .kf{font-weight:800;font-variant-numeric:tabular-nums;color:var(--text)}

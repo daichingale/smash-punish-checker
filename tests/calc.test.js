@@ -1161,6 +1161,8 @@ test("返しの目安は経路ごとの最小必要Fで、発生が読めない�
   assert.equal(hero.upb.label, "上B・バギマ");
   assert.equal(hero.upb.need, 26);
   assert.equal(hero.upb.tied, false);
+  assert.equal(hero.drop.label, "横B（ライデイン）");
+  assert.equal(hero.drop.need, 12);
 
   assert.equal(by(ch("ピット")).upb, undefined);
 
@@ -1170,4 +1172,47 @@ test("返しの目安は経路ごとの最小必要Fで、発生が読めない�
   const iron = C.oosKit(steve, { defenderMaterial: "鉄" }).find((item) => item.key === "usmash");
   assert.equal(iron.label, "上スマ");
   assert.equal(iron.need, 8);
+});
+
+test("開いている1行の名前は技の種類だけで、返しの目安のラベルと数字は変えない", () => {
+  assert.equal(C.kitStayLabel("横B（ライデイン）"), "横B");
+  assert.equal(C.kitStayLabel("上B・バギマ"), "上B");
+  assert.equal(C.kitStayLabel("上B・ワイヤーアクション"), "上B");
+  assert.equal(C.kitStayLabel("横B1 (変則急襲斬り)（地上）"), "横B1");
+  assert.equal(C.kitStayLabel("NB3 (グレネードランチャー)"), "NB3");
+  assert.equal(C.kitStayLabel("下B（地上）"), "下B");
+  assert.equal(C.kitStayLabel("下B（TNT）"), "下B");
+  assert.equal(C.kitStayLabel("下強（弱）"), "下強");
+  assert.equal(C.kitStayLabel("上スマ"), "上スマ");
+  assert.equal(C.kitStayLabel("空上"), "空上");
+  assert.equal(C.kitStayLabel("つかみ"), "つかみ");
+  assert.equal(C.kitStayLabel("弱1"), "弱1");
+  assert.equal(C.kitStayLabel("上B"), "上B");
+
+  const hero = C.oosKit(ch("勇者"));
+  const drop = hero.find((item) => item.key === "drop");
+  const upb = hero.find((item) => item.key === "upb");
+  assert.equal(drop.label, "横B（ライデイン）");
+  assert.equal(C.kitStayLabel(drop.label), "横B");
+  assert.equal(drop.need, 12);
+  assert.equal(upb.label, "上B・バギマ");
+  assert.equal(C.kitStayLabel(upb.label), "上B");
+  assert.equal(upb.need, 26);
+
+  assert.equal(data.chars.length, 89);
+  for (const defender of data.chars) {
+    const mats = defender.materials.length ? defender.materials : [null];
+    for (const mat of mats) {
+      for (const ps of [false, true]) {
+        const kit = C.oosKit(defender, { defenderMaterial: mat, perfectShield: ps });
+        for (const item of kit) {
+          const short = C.kitStayLabel(item.label);
+          assert.ok(short.length > 0, defender.name + " " + item.label);
+          assert.equal(item.label.startsWith(short), true, defender.name + " " + item.label + " -> " + short);
+          assert.equal(/[・（(]/.test(short), false, short);
+          assert.equal(item.need, item.startup + item.cost);
+        }
+      }
+    }
+  }
 });

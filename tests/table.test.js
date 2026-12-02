@@ -316,6 +316,30 @@ test("会心とインク切れは表の有利・ダメージ・確定数が変�
   assert.equal(T.serialize({ sort: "order", dir: "asc", crit: false, ink: false }).includes("ink="), false);
 });
 
+test("狭い画面では技名とガード有利を左に固定し、背景は不透明", () => {
+  const fs = require("fs");
+  const path = require("path");
+  const css = fs.readFileSync(path.join(__dirname, "../src/table.css"), "utf8");
+  const page = fs.readFileSync(path.join(__dirname, "../src/table-page.js"), "utf8");
+  const narrowAt = css.indexOf("@media (max-width:899px)");
+  assert.ok(narrowAt > css.indexOf("@media (min-width:900px)"));
+  const narrow = css.slice(narrowAt);
+  assert.match(narrow, /grid-template-areas:"rank name adv kind startup active total land dmg stun sure"/);
+  assert.match(narrow, /\.c-name\{grid-area:name\}/);
+  assert.match(narrow, /\.c-adv\{grid-area:adv;position:sticky;left:203px;z-index:1;background:var\(--bg\)/);
+  assert.match(narrow, /\.head \.c-adv\{z-index:4;background:var\(--card\)\}/);
+  assert.match(narrow, /\.row:nth-child\(even\) \.c-adv\{background:var\(--card\)\}/);
+  assert.match(narrow, /\.row:nth-child\(odd\) \.c-adv\{background:var\(--bg\)\}/);
+  assert.equal(narrow.includes("transparent"), false);
+  const desk = css.slice(css.indexOf("@media (min-width:900px)"), narrowAt);
+  assert.equal(desk.includes("c-adv"), false);
+  assert.equal(desk.includes("grid-template-areas"), false);
+  assert.match(css, /\.head\{position:sticky;top:0;/);
+  assert.match(page, /class="\$\{side\} c-\$\{col\}"/);
+  assert.match(page, /class="c-adv \$\{advCls\}"/);
+  assert.match(page, /class="c-name"/);
+});
+
 test("URLのソートとプリセットを復元できる", () => {
   const s = { sort: "startup", dir: "asc", preset: "fast", kinds: ["air"], place: "air", chars: [0, 66], text: "上", vs: 1 };
   const back = T.parseQuery("#" + T.serialize(s));

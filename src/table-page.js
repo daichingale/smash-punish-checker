@@ -97,7 +97,8 @@
     $("head").innerHTML = `<span class="c-rank"></span>` + COLS.map(([key, label, side]) => {
       const on = state.sort === key;
       const aria = on ? (state.dir === "asc" ? "ascending" : "descending") : "none";
-      return `<button type="button" class="${side}" data-sort="${key}" aria-sort="${aria}">${esc(label)}</button>`;
+      const col = key === "char" ? "name" : key;
+      return `<button type="button" class="${side} c-${col}" data-sort="${key}" aria-sort="${aria}">${esc(label)}</button>`;
     }).join("");
     $("vs").value = state.vs == null ? "" : String(state.vs);
   }
@@ -123,12 +124,12 @@
       h += `<a class="gridline row" style="height:${ROW}px" href="${esc(href)}"><span class="c-rank">${i + 1}</span><span class="c-name"><b>${esc(r.char)}</b><span>${esc(r.name)}</span>${r.sub ? `<small>${esc(r.sub)}</small>` : ""}</span><span class="c-kind">${esc(T.KIND_LABEL[r.kind])}</span>`;
       for (const key of ["startup", "activeEnd", "total", "landing"]) {
         const text = key === "landing" ? T.formatLanding(r) : key === "total" ? T.formatTotal(r) : fmt(key, r[key]);
-        h += `<span>${esc(text)}</span>`;
+        h += `<span class="c-${key}">${esc(text)}</span>`;
       }
       const dmg = damageText(r);
-      h += `<span class="c-dmg" title="${esc(dmg)}">${esc(dmg)}</span>`;
-      h += `<span>${esc(T.formatStun(r))}</span>`;
-      h += `<span class="c-adv ${advCls}">${esc(T.formatAdvRange(r))}</span><span>${fmt("sure", r.sure)}</span></a>`;
+      h += `<span class="c-damage c-dmg" title="${esc(dmg)}">${esc(dmg)}</span>`;
+      h += `<span class="c-stun">${esc(T.formatStun(r))}</span>`;
+      h += `<span class="c-adv ${advCls}">${esc(T.formatAdvRange(r))}</span><span class="c-sure">${fmt("sure", r.sure)}</span></a>`;
     }
     $("win").innerHTML = h;
     $("win").style.transform = "translateY(" + (headH + s * ROW) + "px)";
