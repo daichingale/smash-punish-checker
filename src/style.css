@@ -247,3 +247,24 @@ body.has-move #matchup{display:none}
 #sheetBody ul.hits li{margin:4px 0;font-size:14px}
 #sheetBody ul.hbox{margin:8px 0;padding:0}
 @media (prefers-reduced-motion: reduce){*{scroll-behavior:auto !important}}
+
+/* 文章で聞く反撃相談 */
+.ask{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px 12px;margin:14px 0 8px}
+.ask h2{font-size:16px;margin:0 0 4px}
+.askLead{margin:0 0 8px;font-size:13px;line-height:1.45;color:var(--sub)}
+.askForm{display:flex;gap:6px}
+#askQ{flex:1 1 auto;min-width:0;font-size:16px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);min-height:44px}
+#askBtn{flex:0 0 auto;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);font-size:15px;font-weight:700}
+.askChips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.askChip{min-height:36px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:13px;text-align:left;line-height:1.35}
+.askCard{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+.askHead{margin:0 0 6px;font-size:16px;font-weight:700;line-height:1.45}
+.askLines{margin:0 0 6px;padding-left:1.2em;font-size:14px;line-height:1.55}
+.askLines li{margin:2px 0}
+.askPrompt{margin:8px 0 6px;font-size:14px;font-weight:700}
+.askChoices{display:flex;flex-wrap:wrap;gap:6px;max-height:220px;overflow:auto}
+.askChoice{min-height:40px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:14px}
+.askActs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.askGo,.askSwap{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:14px;font-weight:650;text-decoration:none}
+.askGo{border-color:var(--accent);color:var(--accent)}
+.askNote{margin:8px 0 0;font-size:12px;line-height:1.45;color:var(--sub)}

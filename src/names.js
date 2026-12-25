@@ -85,7 +85,7 @@ function officialSource(book, charName) {
   return c && c.url && c.names && Object.keys(c.names).length ? { url: c.url, page: c.page } : null;
 }
 
-  const api = { norm, charNo, haystack, groupHaystack, faceName, moveSearchText, filterMovesByName, officialMoveName, officialSource };
+  const api = { norm, charNo, READ, ALIAS, haystack, groupHaystack, faceName, moveSearchText, filterMovesByName, officialMoveName, officialSource };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Names = api;
 })(typeof window !== "undefined" ? window : globalThis);

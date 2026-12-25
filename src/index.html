@@ -81,6 +81,16 @@
   </div>
   <div id="moveArea"></div>
   <div id="result" aria-live="polite"></div>
+  <section id="ask" class="ask" aria-labelledby="askTitle">
+    <h2 id="askTitle">文章で聞く反撃相談</h2>
+    <p class="askLead">キャラ名と技名を入れて聞くと、下の計算と同じ結果を短く答えます。質問は保存しません。</p>
+    <form id="askForm" class="askForm" role="search">
+      <input id="askQ" type="search" placeholder="例: クラウドの空後ガードしたらヨッシーで何が入る？" autocomplete="off" enterkeyhint="go" aria-label="反撃について文章で聞く">
+      <button type="submit" id="askBtn">聞く</button>
+    </form>
+    <div id="askChips" class="askChips" aria-label="例文"></div>
+    <div id="askOut" aria-live="polite"></div>
+  </section>
   <details id="about">
     <summary>この計算について</summary>
     <ul>
@@ -174,6 +184,6 @@
   </div>
 </div>
 <!--DATA--><!--/DATA-->
-<!--SCRIPTS--><script src="calc.js"></script><script src="names.js"></script><script src="mii.js"></script><script src="app.js"></script><!--/SCRIPTS-->
+<!--SCRIPTS--><script src="calc.js"></script><script src="names.js"></script><script src="mii.js"></script><script src="app.js"></script><script src="ask.js"></script><script src="ask-ui.js"></script><!--/SCRIPTS-->
 </body>
 </html>
